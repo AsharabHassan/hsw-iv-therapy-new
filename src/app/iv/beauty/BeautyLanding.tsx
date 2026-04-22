@@ -66,7 +66,7 @@ const COMPARISON_ROWS = [
   {
     category: "Absorption",
     iv: "100% bioavailability via bloodstream",
-    oral: "<20% for Glutathione; similar for oral collagen",
+    oral: "&lt;20% for Glutathione; similar for oral collagen",
   },
   {
     category: "Mechanism",
@@ -205,7 +205,7 @@ const FAQS = [
   },
   {
     q: "What is a Glutathione Drip and how does it brighten skin?",
-    a: "Glutathione is your body&apos;s 'master antioxidant'. It neutralises oxidative stress AND inhibits tyrosinase, the enzyme that drives melanin production. IV Glutathione delivers clinical doses straight to the bloodstream — achieving results that oral Glutathione cannot because of its <20% absorption rate.",
+    a: "Glutathione is your body&apos;s 'master antioxidant'. It neutralises oxidative stress AND inhibits tyrosinase, the enzyme that drives melanin production. IV Glutathione delivers clinical doses straight to the bloodstream — achieving results that oral Glutathione cannot because of its &lt;20% absorption rate.",
   },
   {
     q: "Is a Beauty IV Drip better than expensive skincare creams?",
@@ -452,7 +452,7 @@ function Ingredients() {
       icon: Sun,
       title: "Vitamin C",
       body:
-        "Essential for collagen production, a potent antioxidant, and key for skin brightness at doses oral supplements can&apos;t reach.",
+        "Essential for collagen production, a potent antioxidant, and key for skin brightness at doses oral supplements can't reach.",
       bioAge:
         "Rate-limiting cofactor for collagen synthesis. Slowed turnover is a measurable bio-age marker.",
     },
@@ -551,7 +551,7 @@ function Benefits() {
       items: [
         "Nail-plate resilience shifts toward a younger bio-age band.*",
         "Growth rate accelerates to youthful reference ranges.*",
-        "Biotin delivered at serum concentrations oral routes can&apos;t reach.*",
+        "Biotin delivered at serum concentrations oral routes can't reach.*",
         "Nail-bed structural markers improve across the series.*",
       ],
     },
@@ -1247,7 +1247,7 @@ function Contact() {
         </div>
 
         <div className="mt-10 text-center">
-          <ConsultCTA pixelSource="iv-beauty-faq-consult" variant="lg" />
+          <ConsultCTA pixelSource="iv-beauty-contact-consult" variant="lg" />
           <p className="mt-4 text-[11px] text-white/40">
             GMC-registered doctors · London &amp; Glasgow · No obligation
           </p>

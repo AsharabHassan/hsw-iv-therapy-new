@@ -1306,7 +1306,7 @@ function Contact() {
         </div>
 
         <div className="mt-10 text-center">
-          <ConsultCTA pixelSource="iv-immunity-faq-consult" variant="lg" />
+          <ConsultCTA pixelSource="iv-immunity-contact-consult" variant="lg" />
           <p className="mt-4 text-[11px] text-white/40">
             GMC-registered doctors · London &amp; Glasgow · No obligation
           </p>
