@@ -38,7 +38,7 @@ export function ScanCTA({
   return (
     <button onClick={onClick} className={`${base} ${sizingFor(variant)}`}>
       {label}
-      <ChevronRight size={16} />
+      <ChevronRight size={16} aria-hidden="true" />
     </button>
   );
 }
@@ -62,7 +62,7 @@ export function ConsultCTA({
   return (
     <button onClick={onClick} className={`${base} ${sizingFor(variant)}`}>
       {label}
-      <ChevronRight size={16} />
+      <ChevronRight size={16} aria-hidden="true" />
     </button>
   );
 }
