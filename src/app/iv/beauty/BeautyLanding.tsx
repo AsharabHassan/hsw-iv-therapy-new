@@ -1162,7 +1162,7 @@ function Heritage() {
         </div>
 
         <div className="mt-8 text-center">
-          <ScanCTA pixelSource="iv-beauty-doctors-cta" />
+          <ScanCTA pixelSource="iv-beauty-heritage-cta" />
         </div>
       </div>
     </section>
@@ -1221,7 +1221,7 @@ function FAQSection() {
         </div>
 
         <div className="mt-8 text-center">
-          <ScanCTA pixelSource="iv-beauty-heritage-cta" />
+          <ScanCTA pixelSource="iv-beauty-faq-cta" />
         </div>
       </div>
     </section>
