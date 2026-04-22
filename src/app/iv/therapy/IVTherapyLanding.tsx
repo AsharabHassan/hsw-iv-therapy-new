@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useCallback } from "react";
+import { Suspense, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -25,7 +25,6 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { DOCTORS } from "@/lib/goalData";
-import { PixelEvents } from "@/lib/pixel";
 import ScanFlow from "@/components/quiz/ScanFlow";
 import { ScanCTA, ConsultCTA } from "@/components/iv/CTAButtons";
 import { BioAgeHookCard } from "@/components/iv/BioAgeHookCard";
@@ -1189,27 +1188,3 @@ function Contact() {
   );
 }
 
-function BookCTA({ label, variant = "default" }: { label: string; variant?: "default" | "full" | "lg" }) {
-  const onClick = useCallback(() => {
-    if (typeof window === "undefined") return;
-    PixelEvents.bookingClick("iv-therapy-lp-cta");
-    const el = document.getElementById("booking-form");
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
-
-  const base =
-    "gold-gradient inline-flex items-center justify-center gap-2 rounded-xl font-heading font-bold text-white transition-opacity hover:opacity-95";
-  const sizing =
-    variant === "full"
-      ? "w-full px-6 py-4 text-[14px] uppercase tracking-[1px]"
-      : variant === "lg"
-        ? "px-10 py-4 text-[15px] uppercase tracking-[1px]"
-        : "px-7 py-3.5 text-[14px]";
-  return (
-    <button onClick={onClick} className={`${base} ${sizing}`}>
-      {label}
-      <ChevronRight size={16} />
-    </button>
-  );
-}

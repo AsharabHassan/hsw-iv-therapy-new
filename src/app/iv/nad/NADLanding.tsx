@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useCallback } from "react";
+import { Suspense, useState } from "react";
 import Image from "next/image";
 import {
   CheckCircle2,
@@ -15,14 +15,12 @@ import {
   Droplets,
   Battery,
   ChevronDown,
-  ChevronRight,
   Check,
   X,
   Clock,
   Syringe,
 } from "lucide-react";
 import { DOCTORS } from "@/lib/goalData";
-import { PixelEvents } from "@/lib/pixel";
 import ScanFlow from "@/components/quiz/ScanFlow";
 import { ScanCTA, ConsultCTA } from "@/components/iv/CTAButtons";
 import { BioAgeHookCard } from "@/components/iv/BioAgeHookCard";
@@ -60,70 +58,6 @@ const PHONES = {
   whatsappDisplay: "07700 106236",
   whatsappInternational: "447700106236",
 };
-
-// ── SYMPTOM CAROUSEL ────────────────────────────────────────────────────────────
-const SYMPTOM_SLIDES = [
-  {
-    tag: "CHRONIC FATIGUE",
-    title: "Always Exhausted — Beyond Coffee & Sleep",
-    body:
-      "If you experience persistent fatigue that sleep doesn't fix, your cells may be NAD+ depleted. NAD+ powers mitochondrial ATP production — when it's low, your body can't produce enough cellular energy to keep up.",
-    symptoms: [
-      "Constant tiredness that no amount of sleep fixes",
-      "Unrefreshing sleep — wake up already exhausted",
-      "Afternoon energy crashes at 2–4pm",
-      "Needing stimulants (coffee, energy drinks) just to function",
-    ],
-  },
-  {
-    tag: "COGNITIVE DECLINE",
-    title: "Brain Fog & Mental Clarity Issues",
-    body:
-      "Your brain consumes 20% of your body's energy. When NAD+ levels drop, neurons are starved of ATP — causing the cognitive slowing, word-recall lapses, and mental sluggishness that NAD+ IV therapy can reverse.",
-    symptoms: [
-      "Persistent brain fog and poor concentration",
-      "Forgetting words, names, or why you walked into a room",
-      "Mental fatigue by early afternoon",
-      "Slower processing when tasks stack up",
-    ],
-  },
-  {
-    tag: "ANTI-AGING",
-    title: "Premature Aging at a Cellular Level",
-    body:
-      "NAD+ activates Sirtuins — the 'longevity genes' that repair DNA and slow cellular aging. By middle age, natural NAD+ levels drop ~50%. If you're noticing visible and internal signs of premature aging, NAD+ IV directly restores the substrate your body needs.",
-    symptoms: [
-      "Visible signs of aging (lines, skin quality, recovery)",
-      "Slower recovery from exercise and minor illness",
-      "Low stamina and reduced exercise tolerance",
-      "Feeling older than your chronological age",
-    ],
-  },
-  {
-    tag: "AUTOIMMUNE & INFLAMMATION",
-    title: "Chronic Inflammation Draining Your Reserves",
-    body:
-      "Chronic inflammation and autoimmune activity consume NAD+ reserves rapidly — leaving cells unable to self-repair. Restoring NAD+ activates PARP enzymes for DNA repair and reduces oxidative stress, offering relief where other approaches have failed.",
-    symptoms: [
-      "Systemic inflammation and flare-ups",
-      "Autoimmune fatigue that nothing touches",
-      "Joint stiffness and unexplained aches",
-      "Slow wound healing and tissue repair",
-    ],
-  },
-  {
-    tag: "RECOVERY",
-    title: "Post-Viral, Post-Illness & Long COVID",
-    body:
-      "Long COVID and post-viral fatigue often stem from mitochondrial dysfunction and NAD+ depletion. NAD+ IV therapy has shown real promise in addressing the cellular energy deficit that conventional recovery protocols miss.",
-    symptoms: [
-      "Fatigue persisting months after a viral illness",
-      "Exercise intolerance and post-exertional malaise",
-      "Brain fog that started with or worsened after illness",
-      "Shortness of breath or reduced cardio tolerance",
-    ],
-  },
-];
 
 // ── COMPARISON TABLE ────────────────────────────────────────────────────────────
 const COMPARISON_ROWS = [
@@ -1394,33 +1328,3 @@ function Contact() {
 }
 
 // ── SHARED CTA (unused — kept for Task 9 removal) ───────────────────────────────
-function BookCTA({
-  label,
-  variant = "default",
-}: {
-  label: string;
-  variant?: "default" | "full" | "lg";
-}) {
-  const onClick = useCallback(() => {
-    if (typeof window === "undefined") return;
-    PixelEvents.bookingClick("iv-nad-lp-cta");
-    const el = document.getElementById("booking-form");
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
-
-  const base =
-    "gold-gradient inline-flex items-center justify-center gap-2 rounded-xl font-heading font-bold text-white transition-opacity hover:opacity-95";
-  const sizing =
-    variant === "full"
-      ? "w-full px-6 py-4 text-[14px] uppercase tracking-[1px]"
-      : variant === "lg"
-        ? "px-10 py-4 text-[15px] uppercase tracking-[1px]"
-        : "px-7 py-3.5 text-[14px]";
-  return (
-    <button onClick={onClick} className={`${base} ${sizing}`}>
-      {label}
-      <ChevronRight size={16} />
-    </button>
-  );
-}

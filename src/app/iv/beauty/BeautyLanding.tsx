@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useCallback } from "react";
+import { Suspense, useState } from "react";
 import Image from "next/image";
 import {
   CheckCircle2,
@@ -16,14 +16,11 @@ import {
   Scissors,
   Gem,
   ChevronDown,
-  ChevronRight,
   Check,
   X,
   Clock,
-  Syringe,
 } from "lucide-react";
 import { DOCTORS } from "@/lib/goalData";
-import { PixelEvents } from "@/lib/pixel";
 import ScanFlow from "@/components/quiz/ScanFlow";
 import { ScanCTA, ConsultCTA } from "@/components/iv/CTAButtons";
 import { BioAgeHookCard } from "@/components/iv/BioAgeHookCard";
@@ -54,70 +51,6 @@ const PHONES = {
   whatsappDisplay: "07700 106236",
   whatsappInternational: "447700106236",
 };
-
-// ── Symptom / "who it's for" carousel ───────────────────────────────────────────
-const SYMPTOM_SLIDES = [
-  {
-    tag: "DULL SKIN",
-    title: "Your Skin Has Lost Its Glow",
-    body:
-      "Even the best skincare routine hits a wall when oxidative damage, UV exposure, and cellular depletion outpace what topical products can reach. A Glutathione IV restores the 'master antioxidant' your cells need to neutralise damage and rebuild radiance from the inside.",
-    symptoms: [
-      "Dull complexion despite daily skincare",
-      "Skin looks tired even after good sleep",
-      "Lost the 'bounce' and luminosity you used to have",
-      "Makeup doesn&apos;t sit right anymore",
-    ],
-  },
-  {
-    tag: "HYPERPIGMENTATION",
-    title: "Uneven Tone, Dark Spots &amp; Melasma",
-    body:
-      "Hyperpigmentation is driven by melanocyte overactivity — often triggered by UV, hormones, or post-inflammatory pigmentation from acne. Glutathione inhibits the enzyme (tyrosinase) that produces melanin, gradually evening skin tone over 4–8 sessions.",
-    symptoms: [
-      "Dark spots from old acne",
-      "Melasma / hormonal pigmentation",
-      "Sun damage from years of exposure",
-      "Uneven tone across the face",
-    ],
-  },
-  {
-    tag: "ANTI-AGING",
-    title: "Fine Lines &amp; Loss of Firmness",
-    body:
-      "Collagen declines ~1% per year after age 25. Vitamin C IV at therapeutic doses actively supports collagen synthesis, while Glutathione protects existing collagen from free-radical breakdown.",
-    symptoms: [
-      "Fine lines around eyes &amp; mouth",
-      "Skin feels less firm than it used to",
-      "Premature aging despite good habits",
-      "Sagging or loss of facial volume",
-    ],
-  },
-  {
-    tag: "HAIR &amp; NAILS",
-    title: "Brittle Hair &amp; Weak Nails",
-    body:
-      "Biotin (Vitamin B7) strengthens keratin infrastructure — the protein that makes up hair and nails. Experience reduced hair breakage, faster growth, and nails that no longer chip or split.",
-    symptoms: [
-      "Hair breakage and thinning",
-      "Slow hair growth",
-      "Nails that chip or split easily",
-      "Brittle, slow-growing nails",
-    ],
-  },
-  {
-    tag: "PRE-EVENT GLOW",
-    title: "Bridal, Photoshoot &amp; Special Events",
-    body:
-      "A timed Beauty IV course (4–6 sessions over 4–6 weeks) delivers visible skin clarity, hydration, and luminosity in a window no topical skincare can match. The clinically favoured protocol for bridal prep and media appearances.",
-    symptoms: [
-      "Wedding within 3 months",
-      "Photoshoot or media appearance",
-      "Holiday / summer prep",
-      "Milestone birthday or event",
-    ],
-  },
-];
 
 const COMPARISON_ROWS = [
   {
@@ -1335,27 +1268,3 @@ function Contact() {
   );
 }
 
-function BookCTA({ label, variant = "default" }: { label: string; variant?: "default" | "full" | "lg" }) {
-  const onClick = useCallback(() => {
-    if (typeof window === "undefined") return;
-    PixelEvents.bookingClick("iv-beauty-lp-cta");
-    const el = document.getElementById("booking-form");
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
-
-  const base =
-    "gold-gradient inline-flex items-center justify-center gap-2 rounded-xl font-heading font-bold text-white transition-opacity hover:opacity-95";
-  const sizing =
-    variant === "full"
-      ? "w-full px-6 py-4 text-[14px] uppercase tracking-[1px]"
-      : variant === "lg"
-        ? "px-10 py-4 text-[15px] uppercase tracking-[1px]"
-        : "px-7 py-3.5 text-[14px]";
-  return (
-    <button onClick={onClick} className={`${base} ${sizing}`}>
-      {label}
-      <ChevronRight size={16} />
-    </button>
-  );
-}

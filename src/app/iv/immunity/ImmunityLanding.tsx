@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useCallback } from "react";
+import { Suspense, useState } from "react";
 import Image from "next/image";
 import {
   CheckCircle2,
@@ -11,18 +11,13 @@ import {
   Shield,
   Zap,
   Droplets,
-  Plane,
-  Baby,
-  Briefcase,
   ChevronDown,
-  ChevronRight,
   Check,
   X,
   Clock,
   Heart,
 } from "lucide-react";
 import { DOCTORS } from "@/lib/goalData";
-import { PixelEvents } from "@/lib/pixel";
 import ScanFlow from "@/components/quiz/ScanFlow";
 import { ScanCTA, ConsultCTA } from "@/components/iv/CTAButtons";
 import { BioAgeHookCard } from "@/components/iv/BioAgeHookCard";
@@ -55,70 +50,6 @@ const PHONES = {
   whatsappDisplay: "07700 106236",
   whatsappInternational: "447700106236",
 };
-
-// ── WHO IT'S FOR / SYMPTOM CAROUSEL ─────────────────────────────────────────────
-const SYMPTOM_SLIDES = [
-  {
-    tag: "FREQUENT ILLNESS",
-    title: "You Catch Every Cold Going Around",
-    body:
-      "If it feels like you pick up every bug in circulation — and it takes longer to shake them off — your immune cells are likely running on low reserves of Vitamin C, Zinc, and Glutathione. An Immunity IV drip restores all three in a single session.",
-    symptoms: [
-      "Frequent colds, sore throats, flu",
-      "Lingering symptoms that outlast others'",
-      "Constant run-down feeling",
-      "Slow wound healing and recovery",
-    ],
-  },
-  {
-    tag: "VITAMIN B12 / D DEFICIENCY",
-    title: "B12 Injection, Vitamin D or Iron Infusion Needed",
-    body:
-      "B12 deficiency, Vitamin D deficiency, and iron deficiency are three of the most common UK causes of fatigue and immune weakness. Oral tablets often fail — especially for iron and B12. An IV drip delivers what your gut can't reliably absorb.",
-    symptoms: [
-      "Low B12 / tingling / mood changes",
-      "Low Vitamin D / winter fatigue / bone aches",
-      "Iron deficiency / pale skin / breathlessness",
-      "GP said 'normal' but you still feel depleted",
-    ],
-  },
-  {
-    tag: "TRAVELLERS",
-    title: "Frequent Flyers & International Travellers",
-    body:
-      "Planes, airports, crowded commutes, and time-zone shifts all hammer your immune system. A pre-travel Immunity IV gives your immune cells the raw materials to respond when you need them most.",
-    symptoms: [
-      "Getting sick after every flight",
-      "Jet-lag + immune dip combination",
-      "Illness on holiday or business trips",
-      "Slow recovery on return",
-    ],
-  },
-  {
-    tag: "PARENTS & HIGH-EXPOSURE",
-    title: "Parents, Teachers & Public-Facing Professionals",
-    body:
-      "Young children are walking petri dishes. Teachers, healthcare staff, customer-facing professionals face the same constant pathogen load. An Immunity IV course helps break the endless cycle of illness in the household.",
-    symptoms: [
-      "Your kids bring home every bug",
-      "Back-to-back illnesses in the house",
-      "Colleagues spreading seasonal illness",
-      "Exhaustion from repeated recovery",
-    ],
-  },
-  {
-    tag: "HIGH-STRESS LIFESTYLES",
-    title: "Burnt-Out Professionals & Post-Illness Recovery",
-    body:
-      "Chronic stress depletes immune reserves rapidly — the same way intense training or illness does. Whether you&apos;re pushing through 70-hour weeks or rebuilding after an illness, IV immunity support replenishes what life has drained.",
-    symptoms: [
-      "Pushing through high-stakes work",
-      "Run-down after a recent illness",
-      "Poor sleep and high cortisol",
-      "Feeling 'tired but wired' most days",
-    ],
-  },
-];
 
 const COMPARISON_ROWS = [
   {
@@ -1396,33 +1327,3 @@ function Contact() {
   );
 }
 
-function BookCTA({
-  label,
-  variant = "default",
-}: {
-  label: string;
-  variant?: "default" | "full" | "lg";
-}) {
-  const onClick = useCallback(() => {
-    if (typeof window === "undefined") return;
-    PixelEvents.bookingClick("iv-immunity-lp-cta");
-    const el = document.getElementById("booking-form");
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
-
-  const base =
-    "gold-gradient inline-flex items-center justify-center gap-2 rounded-xl font-heading font-bold text-white transition-opacity hover:opacity-95";
-  const sizing =
-    variant === "full"
-      ? "w-full px-6 py-4 text-[14px] uppercase tracking-[1px]"
-      : variant === "lg"
-        ? "px-10 py-4 text-[15px] uppercase tracking-[1px]"
-        : "px-7 py-3.5 text-[14px]";
-  return (
-    <button onClick={onClick} className={`${base} ${sizing}`}>
-      {label}
-      <ChevronRight size={16} />
-    </button>
-  );
-}
