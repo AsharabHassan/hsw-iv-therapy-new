@@ -573,7 +573,7 @@ function Protocols() {
                 <p className="mt-4 flex-1 text-[13px] leading-relaxed text-muted">{body}</p>
                 <div className="mt-5 flex items-center justify-between border-t border-[#f0f2f5] pt-4">
                   <span className="text-[12px] font-semibold text-navy">
-                    {live ? "Learn More" : "Book Free Consultation"}
+                    {live ? "Learn More" : "Book a Consultation"}
                   </span>
                   <ChevronRight size={14} className="text-gold" />
                 </div>

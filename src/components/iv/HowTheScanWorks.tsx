@@ -33,7 +33,7 @@ export function HowTheScanWorks({ pixelSource }: { pixelSource: string }) {
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-[14px] leading-relaxed text-muted sm:text-[15px]">
           Before you book, see your biological age. The report tells you which IV protocol is
-          the right fit — so you're not paying for a drip you don't need.
+          the right fit — so you&apos;re not paying for a drip you don&apos;t need.
         </p>
 
         <div className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-3">
