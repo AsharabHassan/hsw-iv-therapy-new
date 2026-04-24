@@ -74,6 +74,7 @@ interface DimensionBarsProps {
   chronologicalAge?: number;
   recommendedTreatment?: string;
   prefetchedDeepDives?: Record<string, DeepDiveData>;
+  lensType?: string | null;
 }
 
 export default function DimensionBars({
@@ -83,6 +84,7 @@ export default function DimensionBars({
   chronologicalAge,
   recommendedTreatment,
   prefetchedDeepDives,
+  lensType,
 }: DimensionBarsProps) {
   const [expandedDim, setExpandedDim] = useState<string | null>(null);
   const [deepDives, setDeepDives] = useState<Record<string, DeepDiveData>>(() => {
@@ -219,9 +221,9 @@ export default function DimensionBars({
       {/* Section Header */}
       <div className="mb-6 text-center">
         <h2 className="font-heading text-xl font-bold tracking-wide text-glow">
-          {isYounger ? "Your Optimization Map" : "Your Time Thieves"}
+          {lensType ? "Assessment Breakdown" : isYounger ? "Your Optimization Map" : "Your Time Thieves"}
         </h2>
-        <p className="text-xs text-muted/50 mt-1">
+        <p className="text-xs text-white/50 mt-1">
           {isYounger
             ? "Where you're excelling and where you can push further"
             : "What\u0027s silently stealing years from your life"}
@@ -235,14 +237,14 @@ export default function DimensionBars({
             <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${isYounger ? "bg-green-500/10" : "bg-danger/10"}`}>
               <Clock size={18} className={isYounger ? "text-green-500" : "text-danger"} />
             </div>
-            <span className="text-sm text-muted/80">{isYounger ? "Total Time Gained" : "Total Time Lost"}</span>
+            <span className="text-sm text-white/70">{isYounger ? "Total Time Gained" : "Total Time Lost"}</span>
           </div>
           <span className={`font-heading text-xl font-bold ${isYounger ? "text-green-500" : "text-danger"}`}>
             {isYounger ? `+${absGap} years` : `-${Math.round(totalYearsStolen * 10) / 10} years`}
           </span>
         </div>
         <div className="mt-3 flex items-center justify-between rounded-xl bg-green-500/5 px-4 py-2.5">
-          <span className="text-xs text-muted/60">{isYounger ? "Further Optimization" : "Recovery Potential"}</span>
+          <span className="text-xs text-white/50">{isYounger ? "Further Optimization" : "Recovery Potential"}</span>
           <span className="text-sm font-semibold text-green-500">
             +{totalRecoverable} years with treatment
           </span>
@@ -250,7 +252,7 @@ export default function DimensionBars({
       </div>
 
       {/* Hint */}
-      <p className="text-center text-[10px] text-muted/30 mb-3">
+      <p className="text-center text-[10px] text-white/35 mb-3">
         Tap any dimension to see how to recover that time
       </p>
 
@@ -308,7 +310,7 @@ export default function DimensionBars({
                     ) : (
                       <ChevronDown
                         size={14}
-                        className={`text-muted/30 transition-transform duration-300 group-hover:text-muted/60 ${
+                        className={`text-white/30 transition-transform duration-300 group-hover:text-white/60 ${
                           isExpanded ? "rotate-180" : ""
                         }`}
                       />
@@ -357,7 +359,7 @@ export default function DimensionBars({
               {/* Error state with retry */}
               {isExpanded && hasFailed && !isLoading && (
                 <div className="px-4 pb-4 pt-1 text-center">
-                  <p className="text-xs text-muted/50 mb-2">
+                  <p className="text-xs text-white/50 mb-2">
                     Failed to load analysis.
                   </p>
                   <button

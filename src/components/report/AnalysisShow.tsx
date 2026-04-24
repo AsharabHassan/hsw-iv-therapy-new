@@ -310,12 +310,18 @@ export default function AnalysisShow({
   return (
     <div className="mx-auto max-w-[640px] px-5 py-10">
       {/* Header */}
-      <div className="mb-8 text-center">
-        <h2 className="font-heading text-xl font-bold gold-text">
-          Performing Cellular Scan...
+      <div className="mb-10 text-center">
+        <div className="mb-4 inline-flex items-center gap-2.5">
+          <div className="scan-phase-dot" />
+          <span className="font-mono text-[10px] tracking-[2.5px] uppercase text-gold/90">
+            Biological Scan · Live
+          </span>
+        </div>
+        <h2 className="font-heading text-2xl font-bold text-white sm:text-3xl">
+          Performing Cellular Scan
         </h2>
-        <p className="mt-2 text-sm text-muted">
-          Analyzing 9 biological systems for signs of accelerated aging
+        <p className="mt-3 text-sm text-white/50">
+          Analysing 9 biological systems for signs of accelerated aging
         </p>
       </div>
 
@@ -333,12 +339,12 @@ export default function AnalysisShow({
           return (
             <div
               key={name}
-              className={`rounded-xl border transition-all duration-500 ${
+              className={`rounded-xl border backdrop-blur-sm transition-all duration-500 ${
                 status === "analyzing"
-                  ? "border-gold/30 bg-[rgba(212,168,83,0.06)]"
+                  ? "border-gold/40 bg-gold/10"
                   : status === "complete"
-                  ? "border-white/5 bg-bg-card"
-                  : "border-white/[0.03] bg-bg-card/50 opacity-50"
+                  ? "border-white/10 bg-white/5"
+                  : "border-white/5 bg-white/[0.02] opacity-50"
               }`}
             >
               <div className="flex items-center gap-3 px-4 py-3">
@@ -363,7 +369,7 @@ export default function AnalysisShow({
                       className="text-gold animate-spin"
                     />
                   ) : (
-                    <Icon size={14} className="text-muted/40" />
+                    <Icon size={14} className="text-white/30" />
                   )}
                 </div>
 
@@ -376,7 +382,7 @@ export default function AnalysisShow({
                           ? "text-gold"
                           : status === "complete"
                           ? "text-white/90"
-                          : "text-muted/50"
+                          : "text-white/40"
                       }`}
                     >
                       {name}
@@ -416,7 +422,7 @@ export default function AnalysisShow({
               {/* Streaming Text */}
               {isActive && currentText && (
                 <div className="border-t border-white/5 px-4 py-3 animate-fade-in">
-                  <p className="text-sm leading-relaxed text-muted/80 animate-stream-in">
+                  <p className="text-sm leading-relaxed text-white/70 animate-stream-in">
                     {currentText}
                   </p>
                 </div>
@@ -425,7 +431,7 @@ export default function AnalysisShow({
               {/* Completed Narrative (collapsed) */}
               {status === "complete" && narrative && !isActive && (
                 <div className="border-t border-white/5 px-4 py-3">
-                  <p className="text-xs leading-relaxed text-muted/60 line-clamp-2">
+                  <p className="text-xs leading-relaxed text-white/50 line-clamp-2">
                     {narrative}
                   </p>
                 </div>
@@ -437,14 +443,19 @@ export default function AnalysisShow({
 
       {/* Verdict */}
       {showVerdict && verdictText && (
-        <div className="mt-8 animate-fade-in text-center">
-          <p className="font-heading text-lg font-bold gold-text">
-            Scan Complete
-          </p>
-          <p className="mt-3 text-sm leading-relaxed text-muted/80 italic">
-            &ldquo;{verdictText}&rdquo;
-          </p>
-          <p className="mt-2 text-xs text-green-500/80">
+        <div className="mt-10 animate-fade-in text-center">
+          <div className="mb-3 inline-flex items-center gap-2.5">
+            <div className="scan-phase-dot" />
+            <span className="font-mono text-[10px] tracking-[2.5px] uppercase text-gold/90">
+              Scan Complete
+            </span>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm px-5 py-5">
+            <p className="text-sm leading-relaxed text-white/75 italic">
+              &ldquo;{verdictText}&rdquo;
+            </p>
+          </div>
+          <p className="mt-3 text-xs text-green-500/80">
             But here&apos;s the good news — at your stage, this gap is fully reversible.
           </p>
         </div>
@@ -453,10 +464,10 @@ export default function AnalysisShow({
       {/* Completion */}
       {isComplete && (
         <div className="mt-8 text-center animate-fade-in">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[rgba(34,197,94,0.08)] border border-green-500/20 px-4 py-2">
-            <Check size={14} className="text-green-500" />
-            <span className="text-xs font-medium text-green-400">
-              Scan Complete — Loading Your Time Thief Report
+          <div className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 backdrop-blur-sm px-4 py-2">
+            <Check size={14} className="text-gold" />
+            <span className="font-mono text-[10px] font-medium tracking-[1.5px] uppercase text-gold">
+              Scan Complete · Loading Your Report
             </span>
           </div>
         </div>

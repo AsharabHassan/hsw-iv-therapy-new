@@ -191,3 +191,56 @@ export function getScoreLabel(score: number): DimensionScore["label"] {
   if (score >= 60) return "Below Average";
   return "Needs Attention";
 }
+
+/**
+ * Improvement Score for goal-specific assessments (0–100).
+ *
+ * Goal quizzes in goalData use `points` where 0 = best and 4 = worst.
+ * This inverts severity into an improvement potential score, matching
+ * the reference pattern (harleystreetmedicalwellness.co.uk/joint-pain).
+ *
+ * Excludes goal-selection "no score" questions (points all 0).
+ */
+export function calculateImprovementScore(pointsArray: number[], maxPerQuestion = 4): number {
+  const scoring = pointsArray.filter((p) => !Number.isNaN(p));
+  if (scoring.length === 0) return 65;
+  const total = scoring.reduce((s, p) => s + p, 0);
+  const severity = total / (scoring.length * maxPerQuestion);
+  return Math.round(100 - severity * 100);
+}
+
+/**
+ * Goal slug → primary wellness dimension it represents.
+ * Used to synthesize DimensionScore[] for the report when running a goal quiz.
+ */
+const GOAL_PRIMARY_DIMENSION: Record<string, string> = {
+  "energy-vitality": "Energy & Vitality",
+  "cognitive-performance": "Cognitive Function",
+  "sleep-optimisation": "Sleep Quality",
+  "immune-resilience": "Immune Resilience",
+  "anti-aging": "Cellular & Skin Health",
+  "athletic-recovery": "Physical Activity",
+  "nad-iv": "Energy & Vitality",
+  "immunity-iv": "Immune Resilience",
+  "iv-therapy-general": "Energy & Vitality",
+  "beauty-iv": "Cellular & Skin Health",
+};
+
+/**
+ * Builds a DimensionScore[] where the goal's primary dimension reflects
+ * the improvement score and the remaining dimensions sit at a neutral 65.
+ * Lets the existing report UI render without branching logic.
+ */
+export function synthesizeGoalDimensions(goalSlug: string, improvementScore: number): DimensionScore[] {
+  const primary = GOAL_PRIMARY_DIMENSION[goalSlug];
+  return DIMENSIONS.map((dim) => {
+    const score = dim.name === primary ? improvementScore : 65;
+    return {
+      name: dim.name,
+      score,
+      weight: dim.weight,
+      label: getScoreLabel(score),
+      icon: dim.icon,
+    };
+  });
+}

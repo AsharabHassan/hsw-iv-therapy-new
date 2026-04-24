@@ -84,3 +84,37 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
 }
+
+// ── Quiz Lens Types (treatment-tailored biological age) ──
+
+export type QuizLens = "immunity" | "beauty" | "cellular" | "composite";
+
+export interface LensQuestion {
+  id: string;
+  lens: QuizLens;
+  text: string;
+  subtext?: string;
+  type: "single" | "multi";
+  options: QuestionOption[];
+  weight: number;
+}
+
+export interface LensSubScore {
+  label: string;
+  questionId: string;
+  score: number;
+  maxScore: 4;
+  status: "optimal" | "good" | "moderate" | "elevated" | "high";
+}
+
+export interface LensResult {
+  lens: QuizLens;
+  lensLabel: string;
+  rawScore: number;
+  ageOffset: number;
+  biologicalAge: number;
+  chronologicalAge: number;
+  subScores: LensSubScore[];
+  treatmentRecommendation: string;
+  scienceExplanation: string;
+}

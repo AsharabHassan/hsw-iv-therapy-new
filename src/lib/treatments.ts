@@ -1,4 +1,5 @@
 import { Treatment, TreatmentRecommendation, DimensionScore } from "./types";
+import { getGoalBySlug, type GoalTreatment } from "./goalData";
 
 export const TREATMENTS: Treatment[] = [
   {
@@ -234,6 +235,54 @@ export function recommendTreatments(
       supporting.push(myers);
     }
   }
+
+  return { primary, supporting, reasoning: "" };
+}
+
+/**
+ * Map a GoalTreatment entry onto a canonical Treatment.
+ * Prefers the authoritative TREATMENTS catalog (consistent icons + numeric prices);
+ * falls back to constructing from goal data if no catalog match exists.
+ */
+function toTreatment(g: GoalTreatment): Treatment | null {
+  const canonical = TREATMENTS.find(
+    (t) =>
+      t.name.toLowerCase() === g.name.toLowerCase() ||
+      t.name.toLowerCase() === g.name.toLowerCase().replace(/ iv$/, "") ||
+      g.name.toLowerCase().startsWith(t.name.toLowerCase()),
+  );
+  if (canonical) return canonical;
+
+  if (typeof g.price !== "number") return null; // skip "Discussed at Consultation" etc.
+
+  return {
+    name: g.name,
+    price: g.price,
+    originalPrice: g.originalPrice,
+    description: g.description,
+    tags: g.tags,
+    icon: "zap",
+  };
+}
+
+/**
+ * Goal-mode recommendation. Uses the goal's own treatment list rather than
+ * dimension affinity — each goal page declares its clinically relevant therapies.
+ */
+export function recommendForGoal(goalSlug: string): TreatmentRecommendation | null {
+  const goal = getGoalBySlug(goalSlug);
+  if (!goal) return null;
+
+  const mapped = goal.treatments
+    .map(toTreatment)
+    .filter((t): t is Treatment => t !== null);
+
+  if (mapped.length === 0) return null;
+
+  const highlighted = goal.treatments.findIndex((t) => t.highlight);
+  const primaryIdx = highlighted >= 0 && mapped[highlighted] ? highlighted : 0;
+  const primary = mapped[primaryIdx];
+  const supporting = mapped.filter((_, i) => i !== primaryIdx).slice(0, 2);
 
   return { primary, supporting, reasoning: "" };
 }

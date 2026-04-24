@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import Image from "next/image";
 import {
   CheckCircle2,
@@ -16,13 +16,44 @@ import {
   X,
   Clock,
   Heart,
+  Atom,
+  Hexagon,
+  Sparkles,
 } from "lucide-react";
 import { DOCTORS } from "@/lib/goalData";
 import ScanFlow from "@/components/quiz/ScanFlow";
 import { ScanCTA, ConsultCTA } from "@/components/iv/CTAButtons";
+import CaseStudyShowcase, { type CaseStudy } from "@/components/iv/CaseStudyShowcase";
+import StatHookSection from "@/components/iv/StatHookSection";
+import InteractiveIngredients from "@/components/iv/InteractiveIngredients";
+import CinematicTestimonials from "@/components/iv/CinematicTestimonials";
+import CinematicPersonas from "@/components/iv/CinematicPersonas";
 import { BioAgeHookCard } from "@/components/iv/BioAgeHookCard";
 import { ReportPreviewStrip } from "@/components/iv/ReportPreviewStrip";
 import { HowTheScanWorks } from "@/components/iv/HowTheScanWorks";
+import { useScrollReveal, useStaggerReveal } from "@/hooks/useScrollReveal";
+import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
+import ScienceSection from "@/components/iv/ScienceSection";
+import { IMMUNITY_SCIENCE } from "@/lib/scienceContent";
+
+function RevealSection({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const { ref, isVisible } = useScrollReveal();
+  return (
+    <div ref={ref} className={`scroll-reveal ${isVisible ? "is-visible" : ""} ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+function RevealDivider() {
+  const { ref, isVisible } = useScrollReveal();
+  return (
+    <div
+      ref={ref}
+      className={`gold-divider-animated mx-auto mb-4 ${isVisible ? "is-visible" : ""}`}
+    />
+  );
+}
 
 const SINGLE_PRICE = 375;
 const PACK_PRICE = 999;
@@ -105,13 +136,15 @@ const PROTOCOL_STEPS = [
   },
 ];
 
-const CASE_STUDIES = [
+const CASE_STUDIES: CaseStudy[] = [
   {
-    title: "Marcus, 42. Immune age at scan: 51. After 4 sessions + lifestyle plan: 44.",
-    profile:
-      "Male, 42. Immune age at scan: 51 — nine years ahead of chronological. Two young children in primary school, full-time job, constant low-grade illness for 8 months. Classic inflammaging pattern.",
-    assessment:
-      "Bio-age report flagged elevated inflammaging markers, depleted Vitamin D, and low-normal B12. Prime candidate for the Immunity Mega Boost protocol to close the immune-age gap.",
+    patientName: "Marcus",
+    patientAge: 42,
+    context: "Busy parent · 2 young children · 8 months of constant low-grade illness",
+    metricLabel: "Immune Age",
+    beforeValue: 51,
+    afterValue: 44,
+    sessionsLabel: "After 4 sessions + lifestyle plan",
     protocol: [
       "Immunity Mega Boost × 4 sessions over 4 weeks (Vitamin C 15g + Zinc + Glutathione)",
       "B12 IV boost on alternating weeks",
@@ -119,17 +152,19 @@ const CASE_STUDIES = [
       "Re-scan at week 5 to reassess immune age",
     ],
     outcome:
-      "By session 2, patient reported his energy was 'back to his 20s'. Re-scan at week 5 put his immune age at 44 — a 7-year drop, within two years of chronological. Transitioned to monthly maintenance.",
+      "By session 2, energy was 'back to his 20s'. Re-scan at week 5 put immune age at 44 — within two years of chronological. Now on monthly maintenance.",
     quote:
       "Watching my immune age drop from 51 to 44 on the re-scan was the single best proof point. I wasn&apos;t just feeling better — the number moved.",
     attribution: "Marcus, 42 — Immunity Mega Boost Patient",
   },
   {
-    title: "Helena, 44. Immune age at scan: 52. After 6 sessions: 46.",
-    profile:
-      "Female, 44. Immune age at scan: 52. Management consultant, 80+ flights a year. Catching respiratory infections at a rate of roughly once every 6 weeks, usually coinciding with long-haul trips.",
-    assessment:
-      "No clinical deficiencies on bloods but bio-age scan flagged high oxidative-stress markers and a clear travel-induced immune-age gap. Ideal candidate for pre-emptive Mega Boost protocol.",
+    patientName: "Helena",
+    patientAge: 44,
+    context: "Management consultant · 80+ flights/year · infection every 6 weeks",
+    metricLabel: "Immune Age",
+    beforeValue: 52,
+    afterValue: 46,
+    sessionsLabel: "After 6 sessions over 12 weeks",
     protocol: [
       "Immunity Mega Boost × 6 sessions over 12 weeks",
       "Session timed 48 hours before each long-haul trip",
@@ -137,24 +172,26 @@ const CASE_STUDIES = [
       "Re-scan at week 12",
     ],
     outcome:
-      "Over a 12-week period, infection rate dropped from one every 6 weeks to zero. Re-scan at week 12 placed her immune age at 46 — a 6-year drop from baseline, and within two years of chronological.",
+      "Infection rate dropped from once every 6 weeks to zero. Re-scan at week 12 placed immune age at 46 — a 6-year drop, within two years of chronological.",
     quote:
       "I used to plan for being ill after every international trip. The Mega Boost changed that completely — and the re-scan put a number on it.",
     attribution: "Helena, 44 — Immunity Mega Boost Patient",
   },
   {
-    title: "Ravi, 36. Immune age at scan: 45. After 3 sessions post-COVID: 38.",
-    profile:
-      "Male, 36. Immune age at scan: 45 — nine years ahead of chronological — taken six weeks into persistent post-COVID fatigue. Long antibiotic course in the prior year, depleted Vitamin C and Zinc.",
-    assessment:
-      "Bio-age report flagged textbook convalescent-depletion pattern: elevated inflammaging markers plus sub-optimal intracellular Vitamin C. Clear indication for IV repletion via the Mega Boost.",
+    patientName: "Ravi",
+    patientAge: 36,
+    context: "Post-COVID fatigue · 6 weeks in · depleted Vitamin C + Zinc after antibiotic course",
+    metricLabel: "Immune Age",
+    beforeValue: 45,
+    afterValue: 38,
+    sessionsLabel: "After 3 sessions post-COVID",
     protocol: [
       "Immunity Mega Boost × 3 sessions over 3 weeks",
       "Glutathione boost added from session 2 for oxidative-stress clearance",
       "Re-scan at week 4 to reassess immune age",
     ],
     outcome:
-      "By session 2, post-viral fatigue was visibly lifting. Re-scan at week 4 placed his immune age at 38 — a 7-year drop, and within two years of chronological. Returned to pre-illness baseline.",
+      "By session 2, post-viral fatigue was lifting. Re-scan at week 4 placed immune age at 38 — a 7-year drop, within two years of chronological. Back to pre-illness baseline.",
     quote:
       "Six weeks of dragging myself around. Three sessions in and the fatigue lifted. Seeing my immune age drop to 38 was the proof the intervention actually worked.",
     attribution: "Ravi, 36 — Post-illness Mega Boost Patient",
@@ -274,6 +311,7 @@ export default function ImmunityLanding() {
       <MiniHeader />
       <main>
         <Hero />
+        <ScienceSection data={IMMUNITY_SCIENCE} />
         <StatHook />
         <HowTheScanWorks pixelSource="iv-immunity-how" />
         <Ingredients />
@@ -282,7 +320,14 @@ export default function ImmunityLanding() {
         <Comparison />
         <Protocol />
         <Pricing />
-        <CaseStudies />
+        <CaseStudyShowcase
+          sectionLabel="Immunity IV · Real Results"
+          sectionHeading="Immunity IV Results — Real Patient Outcomes"
+          sectionSubheading="Every case is unique. These are real patient outcomes from our clinics."
+          cases={CASE_STUDIES}
+          ctaLabel="See your immune age"
+          ctaHref="#booking-form"
+        />
         <Testimonials />
         <Payments />
         <Doctors />
@@ -312,7 +357,7 @@ function MiniHeader() {
               Harley Street Wellness
             </div>
             <div className="text-[10px] text-muted leading-tight">
-              Physician-Led IV Therapy · UK
+              Immunity IV Drip · Harley Street London & Glasgow
             </div>
           </div>
         </div>
@@ -331,33 +376,40 @@ function MiniHeader() {
 
 function Hero() {
   return (
-    <section id="top" className="section-white px-4 pt-10 pb-12 sm:pt-14 sm:pb-16">
+    <section id="top" className="hero-bg-overlay px-4 pt-12 pb-14 sm:pt-16 sm:pb-20">
+      <div className="hero-bg-container">
+        <Image src="/images/clinic/iv-hero-bg.png" alt="IV drip therapy at Harley Street Wellness" fill className="hero-bg-image object-cover" priority sizes="100vw" />
+      </div>
+      <div className="hero-light-sweep" />
+      <div className="hero-orb hero-orb-1" />
+      <div className="hero-orb hero-orb-2" />
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
-        <div>
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-[rgba(196,146,42,0.08)] px-3 py-1">
+        <div className="hero-stagger">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3 py-1">
             <Shield size={12} className="text-gold" />
-            <span className="text-[11px] font-bold uppercase tracking-[1.5px] text-[#a87820]">
+            <span className="text-[11px] font-bold uppercase tracking-[1.5px] text-gold">
               Immunity IV Drip · London &amp; Glasgow
             </span>
           </div>
 
-          <h1 className="font-heading text-[30px] font-bold leading-[1.08] text-navy sm:text-5xl md:text-[54px]">
-            Fortify Your Immune System with a Physician-Led IV Drip
+          <h1 className="font-heading text-[30px] font-bold leading-[1.08] text-white sm:text-5xl md:text-[54px]">
+            Immunity IV Drip London — Harley Street Vitamin C & Glutathione IV
           </h1>
 
           <p className="mt-3 text-[14px] font-semibold uppercase tracking-[1.5px] text-gold">
             High-Dose Vitamin C · Zinc · Glutathione · B12 · From £{SINGLE_PRICE}
           </p>
 
-          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[17px]">
-            <strong className="text-navy">Our Immunity Mega Boost</strong> is proven to reduce
-            inflammaging markers — but only for the right immune profile. Before you book, see your
-            biological age.
+          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/60 sm:text-[17px]">
+            <strong className="text-white">Our Immunity Mega Boost</strong> — high-dose Vitamin C,
+            Zinc, Glutathione and B-Complex — delivered at our Harley Street (W1G) and Chancery
+            Lane (EC1N) London clinics. Proven to reduce inflammaging markers for the right immune
+            profile. Before you book, see your biological age.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-2">
             {TRUST_PILLS.map((pill) => (
-              <span key={pill} className="trust-pill">
+              <span key={pill} className="trust-pill-dark">
                 <CheckCircle2 size={12} className="text-gold" />
                 {pill}
               </span>
@@ -372,7 +424,7 @@ function Hero() {
           />
           <ReportPreviewStrip />
 
-          <div className="mt-6 flex flex-wrap items-center gap-4 text-[13px] text-muted">
+          <div className="mt-6 flex flex-wrap items-center gap-4 text-[13px] text-white/50">
             <span className="flex items-center gap-1.5">
               <Shield size={14} className="text-gold" />
               GMC-Registered Doctors
@@ -403,7 +455,7 @@ function QuizPanel() {
       </div>
       <div className="bg-white" style={{ ["--quiz-min-h" as string]: "480px" }}>
         <Suspense fallback={<QuizLoading />}>
-          <ScanFlow initialGoalSlug="immunity-iv" />
+          <ScanFlow initialGoalSlug="immunity-iv" pageSource="iv-immunity" />
         </Suspense>
       </div>
     </div>
@@ -420,95 +472,68 @@ function QuizLoading() {
 
 function StatHook() {
   return (
-    <section className="bg-navy px-4 py-12 text-white sm:py-16">
-      <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-8 md:grid-cols-[auto_1fr]">
-        <div className="text-center md:text-left">
-          <div className="font-heading text-[72px] font-bold leading-none text-gold sm:text-[96px]">
-            2×
-          </div>
-          <div className="mt-1 text-[11px] font-bold uppercase tracking-[2px] text-white/50">
-            average difference in sick days per year between adults with younger vs older immune ages
-          </div>
-        </div>
-        <p className="mt-4 text-[15px] leading-relaxed text-white/80 sm:text-[17px]">
-          The Immunity Mega Boost is our most-prescribed intervention for inflammaging. See where
-          your immune age lands before you book.
-        </p>
-      </div>
-    </section>
+    <StatHookSection
+      eyebrow="Clinical Evidence"
+      statValue="2×"
+      statCaption="Average difference in sick days per year between adults with younger vs older immune ages"
+      body="The Immunity Mega Boost is our most-prescribed intervention for inflammaging. See where your immune age lands before you book."
+      ctaLabel="See my immune age"
+      ctaHref="#booking-form"
+    />
   );
 }
 
 function Ingredients() {
-  const items = [
-    {
-      icon: Zap,
-      title: "High-Dose Vitamin C (15g)",
-      body:
-        "Powerful antioxidant crucial for white blood cell production and function — at a dose oral tablets physically can't match.",
-      bioAge:
-        "Reduces circulating inflammaging markers in controlled studies.",
-    },
-    {
-      icon: Shield,
-      title: "Zinc",
-      body:
-        "Essential mineral for immune cell activity, communication, and pathogen response.",
-      bioAge:
-        "Central to T-cell function. Deficiency accelerates immune age.",
-    },
-    {
-      icon: Heart,
-      title: "Glutathione",
-      body:
-        "The 'master antioxidant' — protects immune cells from oxidative damage and restores Vitamin C and E.",
-      bioAge:
-        "Master antioxidant. Inflammation is an oxidative process.",
-    },
-    {
-      icon: Droplets,
-      title: "B-Complex + Optional B12, Vitamin D, Iron",
-      body:
-        "B-Complex core in every Immunity IV. B12 injection, Vitamin D IV, and Iron IV available as add-ons when clinically indicated.",
-      bioAge:
-        "Supports methylation — a core immune-aging pathway.",
-    },
-  ];
   return (
-    <section id="ingredients" className="section-white px-4 py-14 sm:py-20">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Healthy Immunity Shield
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            What&apos;s in Your Immunity IV Drip?
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-[14px] leading-relaxed text-muted sm:text-[15px]">
-            Every Immunity IV infusion contains evidence-based immune nutrients at therapeutic
-            doses — with Vitamin B12, Vitamin D, and Iron IV available as add-ons.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {items.map(({ icon: Icon, title, body, bioAge }) => (
-            <div key={title} className="clinical-card p-6">
-              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-gold/25 bg-[rgba(196,146,42,0.08)]">
-                <Icon size={20} strokeWidth={1.8} className="text-gold" />
-              </div>
-              <h3 className="font-heading text-[15px] font-bold text-navy">{title}</h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-muted">{body}</p>
-              <p className="mt-2 text-[12px] italic leading-relaxed text-[#7a5a18]">{bioAge}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-8 text-center">
-          <ScanCTA pixelSource="iv-immunity-ingredients-cta" />
-        </div>
-      </div>
-    </section>
+    <InteractiveIngredients
+      eyebrow="Healthy Immunity Shield"
+      heading="What's in Your Immunity IV Drip?"
+      subheading="Every Immunity IV infusion contains evidence-based immune nutrients at therapeutic doses — with Vitamin B12, Vitamin D, and Iron IV available as add-ons."
+      ingredients={[
+        {
+          icon: Atom,
+          name: "Vitamin C (15g)",
+          role: "Immune Powerhouse",
+          description: "Powerful antioxidant crucial for white blood cell production and function — delivered at 15 grams, a dose oral tablets physically can't match due to gut absorption limits.",
+          bioAgeNote: "Reduces circulating inflammaging markers in controlled studies.",
+          hue: 40,
+          molecule: "ring",
+          formula: "C₆H₈O₆",
+        },
+        {
+          icon: Hexagon,
+          name: "Zinc",
+          role: "T-Cell Activator",
+          description: "Essential mineral for immune cell activity, signalling, and pathogen response. Central to thymic function — where naive T-cells mature.",
+          bioAgeNote: "Central to T-cell function. Deficiency accelerates immune age.",
+          hue: 200,
+          molecule: "hub",
+          formula: "Zn²⁺",
+        },
+        {
+          icon: Sparkles,
+          name: "Glutathione",
+          role: "Master Antioxidant",
+          description: "The 'master antioxidant' — protects immune cells from oxidative damage and regenerates Vitamin C and E. Directly tackles the oxidative root of chronic inflammation.",
+          bioAgeNote: "Master antioxidant. Inflammation is an oxidative process.",
+          hue: 140,
+          molecule: "tripeptide",
+          formula: "C₁₀H₁₇N₃O₆S",
+        },
+        {
+          icon: Zap,
+          name: "B-Complex + Add-ons",
+          role: "Methylation Support",
+          description: "B-Complex core in every Immunity IV. B12 injection, Vitamin D IV, and Iron IV available as add-ons when clinically indicated by your scan.",
+          bioAgeNote: "Supports methylation — a core immune-aging pathway.",
+          hue: 280,
+          molecule: "chain",
+          formula: "B₁-B₁₂",
+        },
+      ]}
+      ctaLabel="See My Immune Age"
+      ctaHref="#booking-form"
+    />
   );
 }
 
@@ -543,24 +568,26 @@ function Benefits() {
     },
   ];
   return (
-    <section id="benefits" className="section-grey px-4 py-14 sm:py-20">
+    <section id="benefits" className="section-grey px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Stay Resilient
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Key Benefits of an Immunity IV Drip
-          </h2>
-          <p className="mt-2 text-[14px] text-muted">
-            Designed to support your body&apos;s natural barriers and cellular defences.
-          </p>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Stay Resilient
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              Key Benefits of Our London Immunity IV Drip
+            </h2>
+            <p className="mt-2 text-[14px] text-muted">
+              Designed to support your body&apos;s natural barriers and cellular defences.
+            </p>
+          </div>
+        </RevealSection>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {groups.map(({ title, items }) => (
-            <div key={title} className="clinical-card p-6">
+            <div key={title} className="clinical-card card-lift p-6">
               <h3 className="font-heading text-[16px] font-bold text-navy">{title}</h3>
               <ul className="mt-4 space-y-2.5">
                 {items.map((i) => (
@@ -590,75 +617,83 @@ function Benefits() {
 }
 
 function WhoIsItFor() {
-  const personas = [
-    {
-      tag: "Immune age 5+ years ahead",
-      title: "Frequent illness",
-      body:
-        "Your immune system is aging faster than you are. The Mega Boost directly targets inflammaging.",
-    },
-    {
-      tag: "High inflammation markers",
-      title: "Slow recovery",
-      body:
-        "Chronic low-grade inflammation slows recovery from everything. Vitamin C + Zinc IV targets the underlying mechanism.",
-    },
-    {
-      tag: "Post-illness depletion",
-      title: "Convalescent support",
-      body:
-        "After a bad flu, COVID, or long antibiotic course, the fastest repletion pathway is IV.",
-    },
-  ];
   return (
-    <section id="who-for" className="section-white px-4 py-14 sm:py-20">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Who Is It For?
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Is an Immunity IV Drip Right For You?
-          </h2>
-          <p className="mt-2 text-[14px] text-muted">
-            Three immune-age profiles that see the biggest change from the Immunity Mega Boost.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {personas.map(({ tag, title, body }) => (
-            <div key={title} className="clinical-card p-6">
-              <p className="text-[11px] font-bold uppercase tracking-[2px] text-gold">{tag}</p>
-              <h3 className="mt-1 font-heading text-[20px] font-bold text-navy sm:text-[22px]">
-                {title}
-              </h3>
-              <p className="mt-3 text-[13px] leading-relaxed text-muted">{body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+    <CinematicPersonas
+      eyebrow="Who Is It For?"
+      heading="Is an Immunity IV Drip Right For You?"
+      subheading="Three immune-age profiles that see the biggest change from the Immunity Mega Boost."
+      personas={[
+        {
+          icon: Shield,
+          flag: "Immune Age 5+ Years Ahead",
+          title: "Frequent illness",
+          description:
+            "Your immune system is aging faster than you are. Catching infections repeatedly, slow recovery, run-down energy — classic inflammaging signs. The Mega Boost directly targets the markers driving this.",
+          improvements: [
+            "Reduces circulating inflammation markers",
+            "Supports T-cell maturation and activity",
+            "Restores intracellular Vitamin C levels",
+            "Fewer sick days per year — clinically observed",
+          ],
+          scene: "inflammaging",
+          hue: 190,
+        },
+        {
+          icon: Zap,
+          flag: "High Stress / Poor Sleep",
+          title: "Cortisol-immune strain",
+          description:
+            "Chronic stress and under-6h sleep suppress immune function measurably. Your scan likely flags elevated cortisol markers. The IV protocol delivers high-dose antioxidants that the stress response is depleting.",
+          improvements: [
+            "Calms cortisol-driven inflammation",
+            "Replenishes stress-depleted antioxidants",
+            "Supports HPA axis recovery",
+            "Restores natural killer cell activity",
+          ],
+          scene: "stress",
+          hue: 280,
+        },
+        {
+          icon: Sparkles,
+          flag: "Post-Illness Depletion",
+          title: "Convalescent support",
+          description:
+            "After a bad flu, post-COVID, or a long antibiotic course, your intracellular nutrient stores are depleted. Oral replacement takes weeks. IV is the fastest repletion pathway — often felt within 48 hours.",
+          improvements: [
+            "Rapid intracellular repletion",
+            "Clears post-viral oxidative load",
+            "Accelerates energy/mood return",
+            "Shortens recovery timeline measurably",
+          ],
+          scene: "postillness",
+          hue: 140,
+        },
+      ]}
+      ctaLabel="See My Immune Age"
+      ctaHref="#booking-form"
+    />
   );
 }
 
 function Comparison() {
   return (
-    <section id="comparison" className="section-grey px-4 py-14 sm:py-20">
+    <section id="comparison" className="section-grey px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Immunity IV vs Oral Supplements
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Immunity IV Drip vs Vitamin C Tablets &amp; Oral Supplements
-          </h2>
-          <p className="mx-auto mt-2 max-w-2xl text-[14px] text-muted">
-            Oral Vitamin C, Zinc, B12, and Iron supplements are capped by gut absorption. IV
-            bypasses that bottleneck entirely.
-          </p>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Immunity IV vs Oral Supplements
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              Immunity IV Drip vs Vitamin C Tablets &amp; Oral Supplements
+            </h2>
+            <p className="mx-auto mt-2 max-w-2xl text-[14px] text-muted">
+              Oral Vitamin C, Zinc, B12, and Iron supplements are capped by gut absorption. IV
+              bypasses that bottleneck entirely.
+            </p>
+          </div>
+        </RevealSection>
 
         <div className="overflow-hidden rounded-2xl border border-[#e5e7eb] bg-white">
           <div className="grid grid-cols-3 bg-navy text-white">
@@ -704,24 +739,26 @@ function Comparison() {
 
 function Protocol() {
   return (
-    <section id="protocol" className="section-white px-4 py-14 sm:py-20">
+    <section id="protocol" className="section-white px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Bespoke Immunity IV Protocol
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            From Scan to Visible Results in 4 Steps
-          </h2>
-          <p className="mx-auto mt-2 max-w-2xl text-[14px] text-muted">
-            A physician-led protocol — not a one-size-fits-all vitamin bag.
-          </p>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Bespoke Immunity IV Protocol
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              From Scan to Visible Results in 4 Steps
+            </h2>
+            <p className="mx-auto mt-2 max-w-2xl text-[14px] text-muted">
+              A physician-led protocol — not a one-size-fits-all vitamin bag.
+            </p>
+          </div>
+        </RevealSection>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           {PROTOCOL_STEPS.map(({ num, title, body }) => (
-            <div key={num} className="clinical-card p-6">
+            <div key={num} className="clinical-card card-lift p-6">
               <div className="font-heading text-[40px] font-bold text-[#e5e7eb]">{num}</div>
               <h3 className="mt-1 font-heading text-[16px] font-bold text-navy">{title}</h3>
               <p className="mt-2 text-[13px] leading-relaxed text-muted">{body}</p>
@@ -748,6 +785,7 @@ function Pricing() {
         "Comfortable private room",
       ],
       highlight: false,
+      save: null,
     },
     {
       name: "Immunity Pack",
@@ -762,6 +800,7 @@ function Pricing() {
         "Perfect for flu season",
       ],
       highlight: true,
+      save: "Save £126",
     },
     {
       name: "Annual Shield",
@@ -776,164 +815,90 @@ function Pricing() {
         "VIP scheduling",
       ],
       highlight: false,
+      save: "Save £750",
     },
   ];
   return (
-    <section id="pricing" className="section-grey px-4 py-14 sm:py-20">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Transparent Immunity IV Pricing
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            How Much Does an Immunity IV Drip Cost in the UK?
-          </h2>
-          <p className="mt-2 text-[14px] text-muted">
-            Three pricing tiers. All include a free consultation with our GMC-registered doctors.
-          </p>
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
-            <span className="trust-pill">
-              <CheckCircle2 size={12} className="text-gold" />
-              Results in 24–48 hours
-            </span>
-            <span className="trust-pill">
-              <CheckCircle2 size={12} className="text-gold" />
-              100% Absorption
-            </span>
+    <section id="pricing" className="pricing-dark px-4 py-20 sm:py-28">
+      <div className="relative z-10 mx-auto max-w-6xl">
+        <RevealSection>
+          <div className="mb-12 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-gold/70">
+              Transparent Immunity IV Pricing
+            </p>
+            <h2 className="mt-2 font-heading text-[28px] font-bold text-white sm:text-4xl">
+              How Much Does an Immunity IV Drip Cost in London?
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-[14px] leading-relaxed text-white/50">
+              Three pricing tiers. All include a free consultation with our GMC-registered doctors.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <span className="trust-pill-dark">
+                <CheckCircle2 size={12} className="text-gold" />
+                Results in 24–48 hours
+              </span>
+              <span className="trust-pill-dark">
+                <CheckCircle2 size={12} className="text-gold" />
+                100% Absorption
+              </span>
+            </div>
           </div>
-        </div>
+        </RevealSection>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 items-center gap-5 pt-4 md:grid-cols-3">
           {tiers.map((t) => (
             <div
               key={t.name}
-              className={`clinical-card relative p-7 ${t.highlight ? "ring-2 ring-gold" : ""}`}
+              className={`relative p-7 sm:p-8 ${t.highlight ? "pricing-card-featured md:-my-4 md:py-10" : "pricing-card"}`}
             >
-              {t.highlight && <div className="badge-gold absolute -top-3 left-7">Most Popular</div>}
-              <h3 className="font-heading text-[16px] font-bold text-navy">{t.name}</h3>
-              <p className="mb-1 mt-3 text-[12px] font-semibold uppercase tracking-[1.5px] text-gold">
-                Includes your free biological age report (£149 value)
+              {t.highlight && (
+                <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+                  <span className="pricing-badge">Most Popular</span>
+                </div>
+              )}
+              {t.save && !t.highlight && (
+                <div className="mb-3 inline-block rounded-full border border-gold/20 bg-gold/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gold">
+                  {t.save}
+                </div>
+              )}
+              <h3 className="font-heading text-[17px] font-bold text-white">{t.name}</h3>
+              <p className="mb-2 mt-3 text-[11px] font-semibold uppercase tracking-[1.5px] text-gold/80">
+                Includes free biological age report (£149 value)
               </p>
               <div className="flex items-baseline gap-2">
-                <span className="font-heading text-[36px] font-bold text-navy">
+                <span className="font-heading text-[40px] font-bold text-white">
                   £{t.price.toLocaleString()}
                 </span>
+                {t.highlight && (
+                  <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-bold text-gold">
+                    BEST VALUE
+                  </span>
+                )}
               </div>
-              <p className="mt-1 text-[12px] text-muted">{t.duration}</p>
-              <p className="mt-3 text-[13px] text-muted">{t.tagline}</p>
+              <p className="mt-1 text-[12px] text-white/40">{t.duration}</p>
+              <p className="mt-3 text-[13px] leading-relaxed text-white/55">{t.tagline}</p>
 
-              <ul className="mt-5 space-y-2 border-t border-[#f0f2f5] pt-5">
+              <div className="pricing-divider my-5" />
+
+              <ul className="space-y-2.5">
                 {t.bullets.map((b) => (
-                  <li key={b} className="flex items-start gap-2 text-[13px] text-navy">
+                  <li key={b} className="flex items-start gap-2.5 text-[13px] text-white/80">
                     <CheckCircle2 size={14} className="mt-0.5 flex-shrink-0 text-gold" />
                     {b}
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-5">
+              <div className="mt-6">
                 <ConsultCTA pixelSource="iv-immunity-pricing-consult" variant="full" />
               </div>
             </div>
           ))}
         </div>
 
-        <p className="mt-4 text-center text-[11px] text-muted">
-          Prices include VAT. Klarna, Clearpay and medical financing available for courses.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-function CaseStudies() {
-  const [active, setActive] = useState(0);
-  const cs = CASE_STUDIES[active];
-  return (
-    <section id="case-studies" className="section-white px-4 py-14 sm:py-20">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Immunity IV Before &amp; After
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Immunity IV Results — Real Patient Outcomes
-          </h2>
-          <p className="mt-2 text-[14px] text-muted">
-            Every case is unique. These are real patient outcomes from our clinics.
-          </p>
-        </div>
-
-        <div className="mb-5 flex flex-wrap gap-2">
-          {CASE_STUDIES.map((c, i) => (
-            <button
-              key={c.title}
-              onClick={() => setActive(i)}
-              className={`rounded-full border px-4 py-2 text-[12px] font-semibold transition-colors ${
-                i === active
-                  ? "border-gold bg-[rgba(196,146,42,0.08)] text-gold"
-                  : "border-border bg-white text-muted hover:border-gold/40"
-              }`}
-            >
-              Case Study {i + 1}: {c.title}
-            </button>
-          ))}
-        </div>
-
-        <div className="clinical-card p-6 sm:p-8">
-          <h3 className="font-heading text-[22px] font-bold text-navy">{cs.title}</h3>
-
-          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-gold">
-                Patient Profile
-              </p>
-              <p className="mt-1 text-[13px] leading-relaxed text-muted">{cs.profile}</p>
-            </div>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-gold">
-                Initial Assessment
-              </p>
-              <p className="mt-1 text-[13px] leading-relaxed text-muted">{cs.assessment}</p>
-            </div>
-          </div>
-
-          <div className="mt-5">
-            <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-gold">
-              Treatment Protocol
-            </p>
-            <ul className="mt-2 space-y-2">
-              {cs.protocol.map((p) => (
-                <li key={p} className="flex items-start gap-2 text-[13px] text-navy">
-                  <span className="mt-0.5 text-gold">✦</span>
-                  {p}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="mt-5">
-            <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-gold">Outcome</p>
-            <p className="mt-1 text-[13px] leading-relaxed text-muted">{cs.outcome}</p>
-          </div>
-
-          <blockquote className="mt-6 rounded-xl border border-gold/20 bg-[rgba(196,146,42,0.04)] p-5">
-            <Quote size={18} className="mb-2 text-gold/50" />
-            <p className="text-[14px] italic leading-relaxed text-navy">
-              &ldquo;{cs.quote}&rdquo;
-            </p>
-            <p className="mt-3 text-[12px] font-semibold text-muted">— {cs.attribution}</p>
-          </blockquote>
-
-          <div className="mt-5">
-            <ScanCTA pixelSource="iv-immunity-cases-cta" />
-          </div>
-        </div>
-
-        <p className="mt-6 text-center text-[11px] italic text-muted">
-          Representative outcomes based on anonymised patient data; individual results vary.
+        <p className="mt-6 text-center text-[11px] text-white/35">
+          Prices include VAT. Klarna, Clearpay and Ideal Finance (interest free up to £1,000) available for courses.
         </p>
       </div>
     </section>
@@ -942,63 +907,16 @@ function CaseStudies() {
 
 function Testimonials() {
   return (
-    <section id="testimonials" className="section-grey px-4 py-14 sm:py-20">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Immunity IV Drip Reviews
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            What Immunity IV Patients Say
-          </h2>
-          <div className="mt-3 flex items-center justify-center gap-2">
-            <div className="flex gap-0.5">
-              {[1, 2, 3, 4, 5].map((s) => (
-                <Star key={s} size={14} fill="#f59e0b" strokeWidth={0} />
-              ))}
-            </div>
-            <span className="text-[13px] text-muted">
-              4.9 out of 5 — Based on 200+ verified reviews
-            </span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {TESTIMONIALS.map((t) => (
-            <article key={t.author} className="clinical-card flex flex-col p-6">
-              <div className="flex gap-0.5">
-                {[1, 2, 3, 4, 5].map((s) => (
-                  <Star key={s} size={13} fill="#f59e0b" strokeWidth={0} />
-                ))}
-              </div>
-              <h3 className="mt-3 font-heading text-[15px] font-bold text-navy">
-                &ldquo;{t.headline}&rdquo;
-              </h3>
-              <p className="mt-3 flex-1 text-[13px] italic leading-relaxed text-muted">
-                &ldquo;{t.body}&rdquo;
-              </p>
-              <div className="mt-5 flex items-center gap-3 border-t border-[#f0f2f5] pt-4">
-                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-navy text-[12px] font-bold text-white">
-                  {t.initial}
-                </div>
-                <div className="flex-1">
-                  <div className="text-[13px] font-semibold text-navy">{t.author}</div>
-                  <div className="text-[10px] text-muted">Verified Patient · Google</div>
-                </div>
-              </div>
-              <p className="mt-2 text-[10px] text-muted">
-                {t.treatment} · {t.month}
-              </p>
-            </article>
-          ))}
-        </div>
-
-        <div className="mt-8 text-center">
-          <ScanCTA pixelSource="iv-immunity-testimonials-cta" />
-        </div>
-      </div>
-    </section>
+    <CinematicTestimonials
+      eyebrow="Immunity IV Drip Reviews"
+      heading="What Immunity IV Patients Say"
+      subheading="Real patients. Verified on Google. Read what they had to say."
+      testimonials={TESTIMONIALS}
+      aggregateRating={4.9}
+      reviewCount="200+"
+      ctaLabel="See My Immune Age"
+      ctaHref="#booking-form"
+    />
   );
 }
 
@@ -1017,32 +935,34 @@ function Payments() {
       badge: "Interest Free",
     },
     {
-      name: "Medical Financing",
+      name: "Ideal Finance",
       title: "Loans over £500",
-      body: "Flexible medical loans with competitive rates and fast decisions.",
-      badge: "Available at Checkout",
+      body: "Interest free up to £1,000. Flexible medical loans with fast decisions.",
+      badge: "0% up to £1K",
     },
   ];
   return (
-    <section id="payments" className="section-white px-4 py-14 sm:py-20">
+    <section id="payments" className="section-white px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Flexible Payments
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Invest in Yourself
-          </h2>
-          <p className="mx-auto mt-2 max-w-xl text-[14px] text-muted">
-            Achieving your wellness goals shouldn&apos;t be a financial burden. We offer seamless
-            payment options tailored to your lifestyle.
-          </p>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Flexible Payments
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              Invest in Yourself
+            </h2>
+            <p className="mx-auto mt-2 max-w-xl text-[14px] text-muted">
+              Achieving your wellness goals shouldn&apos;t be a financial burden. We offer seamless
+              payment options tailored to your lifestyle.
+            </p>
+          </div>
+        </RevealSection>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {options.map(({ name, title, body, badge }) => (
-            <div key={name} className="clinical-card p-6">
+            <div key={name} className="clinical-card card-lift p-6">
               <div className="flex items-center justify-between">
                 <span className="font-heading text-[14px] font-bold text-navy">{name}</span>
                 <span className="rounded-full bg-[rgba(196,146,42,0.08)] px-2 py-0.5 text-[10px] font-medium text-gold">
@@ -1061,44 +981,58 @@ function Payments() {
 
 function Doctors() {
   return (
-    <section id="doctors" className="section-grey px-4 py-14 sm:py-20">
+    <section id="doctors" className="section-grey px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Wellness Experts
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Meet Your Immunity IV Specialists
-          </h2>
-          <p className="mx-auto mt-2 max-w-2xl text-[14px] text-muted">
-            Immunity IV drip, B12 injection, Vitamin D IV, and Iron infusion protocols are
-            administered exclusively by GMC-registered doctors.
-          </p>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Wellness Experts
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              Meet Your Harley Street Immunity IV Doctors
+            </h2>
+            <p className="mx-auto mt-2 max-w-2xl text-[14px] text-muted">
+              Immunity IV drip, B12 injection, Vitamin D IV, and Iron infusion protocols are
+              administered exclusively by GMC-registered doctors.
+            </p>
+          </div>
+        </RevealSection>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {DOCTORS.slice(0, 4).map((doc) => (
-            <div key={doc.initials} className="clinical-card flex gap-4 p-5">
-              <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-navy text-[16px] font-bold text-white">
-                {doc.initials}
-              </div>
-              <div className="flex-1">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-heading text-[15px] font-bold text-navy">{doc.name}</h3>
-                    <p className="text-[12px] font-medium text-gold">{doc.title}</p>
-                  </div>
-                  <span className="badge-navy flex-shrink-0">GMC</span>
-                </div>
-                <p className="mt-1 text-[10px] text-muted">{doc.credentials}</p>
-                <p className="mt-2 line-clamp-4 text-[12px] leading-relaxed text-muted">{doc.bio}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <DoctorsGrid />
       </div>
     </section>
+  );
+}
+
+function DoctorsGrid() {
+  const docs = DOCTORS.slice(0, 4);
+  const { ref, visibleItems } = useStaggerReveal(docs.length);
+  return (
+    <div ref={ref} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {docs.map((doc, i) => (
+        <div key={doc.initials} className={`clinical-card card-lift stagger-item flex gap-4 p-5 ${visibleItems[i] ? "is-visible" : ""}`}>
+          <Image
+            src={(doc as unknown as { image: string }).image}
+            alt={doc.name}
+            width={56}
+            height={56}
+            className="h-14 w-14 flex-shrink-0 rounded-2xl object-cover"
+          />
+          <div className="flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="font-heading text-[15px] font-bold text-navy">{doc.name}</h3>
+                <p className="text-[12px] font-medium text-gold">{doc.title}</p>
+              </div>
+              <span className="badge-navy flex-shrink-0">GMC</span>
+            </div>
+            <p className="mt-1 text-[10px] text-muted">{doc.credentials}</p>
+            <p className="mt-2 line-clamp-4 text-[12px] leading-relaxed text-muted">{doc.bio}</p>
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -1110,28 +1044,32 @@ function Heritage() {
     { v: "GMC", l: "Registered Doctors" },
   ];
   return (
-    <section id="heritage" className="section-white px-4 py-14 sm:py-20">
+    <section id="heritage" className="section-white px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Established Clinical Standards
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            A Dedicated Vitamin IV, B12 &amp; Iron Infusion Clinic
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-[14px] leading-relaxed text-muted">
-            Harley Street Wellness is a dedicated{" "}
-            <strong className="text-navy">Immunity IV drip clinic</strong>. Our physician-led
-            Vitamin C, Zinc, B-Complex, B12 injection, Vitamin D IV, and private iron infusion
-            protocols are delivered by GMC-registered doctors across our London and Glasgow clinics.
-          </p>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Established Clinical Standards
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              A Dedicated Vitamin IV, B12 &amp; Iron Infusion Clinic
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-[14px] leading-relaxed text-muted">
+              Harley Street Wellness is a dedicated{" "}
+              <strong className="text-navy">Immunity IV drip clinic</strong>. Our physician-led
+              Vitamin C, Zinc, B-Complex, B12 injection, Vitamin D IV, and private iron infusion
+              protocols are delivered by GMC-registered doctors across our London and Glasgow clinics.
+            </p>
+          </div>
+        </RevealSection>
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {stats.map(({ v, l }) => (
-            <div key={l} className="clinical-card p-5 text-center">
-              <div className="font-heading text-[26px] font-bold text-navy">{v}</div>
+            <div key={l} className="clinical-card card-lift p-5 text-center">
+              <div className="font-heading text-[26px] font-bold gold-text">
+                <AnimatedCounter value={v} />
+              </div>
               <div className="mt-1 text-[11px] text-muted">{l}</div>
             </div>
           ))}
@@ -1148,28 +1086,30 @@ function Heritage() {
 function FAQSection() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="section-grey px-4 py-14 sm:py-20">
+    <section id="faq" className="section-grey px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-3xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Immunity IV FAQs
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Immunity IV Drip FAQs — Cost, Near Me, B12, Iron Infusion
-          </h2>
-          <p className="mt-2 text-[14px] text-muted">
-            Everything you need to know about Immunity IV therapy, Vitamin B12 injection, Vitamin D
-            IV, and private iron infusion at our London and Glasgow clinics.
-          </p>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Immunity IV FAQs
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              Immunity IV Drip London FAQs — Cost, Near Me, B12, Iron Infusion
+            </h2>
+            <p className="mt-2 text-[14px] text-muted">
+              Everything you need to know about Immunity IV therapy, Vitamin B12 injection, Vitamin D
+              IV, and private iron infusion at our London and Glasgow clinics.
+            </p>
+          </div>
+        </RevealSection>
 
         <div className="space-y-2">
           {FAQS.map(({ q, a }, i) => (
             <div key={i} className="clinical-card overflow-hidden">
               <button
                 onClick={() => setOpen(open === i ? null : i)}
-                className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
+                className="flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left"
                 aria-expanded={open === i}
               >
                 <span
@@ -1184,14 +1124,16 @@ function FAQSection() {
                   }`}
                 />
               </button>
-              {open === i && (
-                <div className="border-t border-[#f0f2f5] px-5 pb-5 pt-3">
-                  <p
-                    className="text-[13px] leading-relaxed text-muted"
-                    dangerouslySetInnerHTML={{ __html: a }}
-                  />
+              <div className={`grid transition-all duration-200 ease-out ${open === i ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                <div className="overflow-hidden">
+                  <div className="border-t border-[#f0f2f5] px-5 pb-5 pt-3">
+                    <p
+                      className="text-[13px] leading-relaxed text-muted"
+                      dangerouslySetInnerHTML={{ __html: a }}
+                    />
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
           ))}
         </div>
@@ -1206,45 +1148,74 @@ function FAQSection() {
 
 function Contact() {
   return (
-    <section id="contact" className="bg-navy px-4 py-14 text-white sm:py-20">
+    <section id="contact" className="bg-navy px-4 py-16 text-white sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
-            Clinic Locations
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold sm:text-4xl">
-            Visit Our Clinics
-          </h2>
-          <p className="mx-auto mt-2 max-w-xl text-[13px] text-white/60">
-            Three UK locations across London and Glasgow — our team will match you to the nearest
-            clinic after your free assessment.
-          </p>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
+              Clinic Locations
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold sm:text-4xl">
+              Visit Our Clinics
+            </h2>
+            <p className="mx-auto mt-2 max-w-xl text-[13px] text-white/60">
+              Three UK locations across London and Glasgow — our team will match you to the nearest
+              clinic after your free assessment.
+            </p>
+          </div>
+        </RevealSection>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {LONDON_CLINICS.map((c) => (
-            <div
-              key={c.address}
-              className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.03)] p-6"
-            >
+          {LONDON_CLINICS.map((c, idx) => {
+            const clinicImages = ["/images/clinic/10-harley-street.png", "/images/clinic/chancery-lane.png"];
+            return (
+              <div
+                key={c.address}
+                className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.03)]"
+              >
+                <div className="img-hover-zoom overflow-hidden">
+                  <Image
+                    src={clinicImages[idx]}
+                    alt={`${c.name} clinic`}
+                    width={480}
+                    height={300}
+                    className="aspect-[16/10] w-full object-cover"
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                  />
+                </div>
+                <div className="p-6">
+                  <div className="flex items-center gap-2 text-gold">
+                    <MapPin size={18} />
+                    <span className="text-[11px] font-bold uppercase tracking-[1.5px]">London</span>
+                  </div>
+                  <h3 className="mt-3 font-heading text-[15px] font-bold">{c.name}</h3>
+                  <p className="mt-1 text-[13px] leading-relaxed text-white/60">{c.address}</p>
+                </div>
+              </div>
+            );
+          })}
+
+          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.03)]">
+            <div className="img-hover-zoom overflow-hidden">
+              <Image
+                src="/images/clinic/glasgow-centre.png"
+                alt={`${GLASGOW_CLINIC.name} clinic`}
+                width={480}
+                height={300}
+                className="aspect-[16/10] w-full object-cover"
+                sizes="(max-width: 768px) 100vw, 33vw"
+              />
+            </div>
+            <div className="p-6">
               <div className="flex items-center gap-2 text-gold">
                 <MapPin size={18} />
-                <span className="text-[11px] font-bold uppercase tracking-[1.5px]">London</span>
+                <span className="text-[11px] font-bold uppercase tracking-[1.5px]">Glasgow</span>
               </div>
-              <h3 className="mt-3 font-heading text-[15px] font-bold">{c.name}</h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-white/60">{c.address}</p>
+              <h3 className="mt-3 font-heading text-[15px] font-bold">{GLASGOW_CLINIC.name}</h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-white/60">
+                {GLASGOW_CLINIC.address}
+              </p>
             </div>
-          ))}
-
-          <div className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.03)] p-6">
-            <div className="flex items-center gap-2 text-gold">
-              <MapPin size={18} />
-              <span className="text-[11px] font-bold uppercase tracking-[1.5px]">Glasgow</span>
-            </div>
-            <h3 className="mt-3 font-heading text-[15px] font-bold">{GLASGOW_CLINIC.name}</h3>
-            <p className="mt-1 text-[13px] leading-relaxed text-white/60">
-              {GLASGOW_CLINIC.address}
-            </p>
           </div>
         </div>
 

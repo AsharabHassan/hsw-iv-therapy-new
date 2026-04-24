@@ -67,7 +67,7 @@ export default function TreatmentPlan({
         </div>
         <div>
           <h2 className="font-heading text-xl font-bold text-glow">Your Time Recovery Plan</h2>
-          <p className="text-xs text-muted/50">
+          <p className="text-xs text-white/50">
             How to reverse your Longevity Gap
           </p>
         </div>
@@ -76,12 +76,12 @@ export default function TreatmentPlan({
       {/* Recovery Summary */}
       <div className="glass-card-gold p-5">
         <div className="flex items-center justify-between">
-          <span className="text-sm text-muted/80">Total Recovery Potential</span>
+          <span className="text-sm text-white/70">Total Recovery Potential</span>
           <span className="font-heading text-xl font-bold text-green-500">
             +{Math.round(totalRecovery * 10) / 10} years
           </span>
         </div>
-        <p className="mt-1.5 text-[11px] text-muted/40">
+        <p className="mt-1.5 text-[11px] text-white/40">
           Based on clinical outcomes for your specific profile
         </p>
       </div>
@@ -108,7 +108,7 @@ export default function TreatmentPlan({
           <span className="text-sm text-green-500 font-bold">
             Recover {primaryYears} years
           </span>
-          <ArrowRight size={14} className="text-muted/30" />
+          <ArrowRight size={14} className="text-white/30" />
         </div>
 
         {/* Name + Price + Icon */}
@@ -123,7 +123,7 @@ export default function TreatmentPlan({
           </div>
           <div className="text-right shrink-0">
             {primary.originalPrice && (
-              <span className="text-xs text-muted/60 line-through mr-1.5">
+              <span className="text-xs text-white/50 line-through mr-1.5">
                 &pound;{primary.originalPrice}
               </span>
             )}
@@ -134,7 +134,7 @@ export default function TreatmentPlan({
         </div>
 
         {/* AI Reasoning */}
-        <p className="relative z-10 mt-4 text-[14px] leading-relaxed text-muted/80">
+        <p className="relative z-10 mt-4 text-[14px] leading-relaxed text-white/70">
           {primaryReasoning}
         </p>
 
@@ -181,14 +181,14 @@ export default function TreatmentPlan({
                     <h4 className="font-heading text-base font-bold text-white">
                       {treatment.name}
                     </h4>
-                    <p className="mt-1 text-xs leading-relaxed text-muted/70 max-w-[280px]">
+                    <p className="mt-1 text-xs leading-relaxed text-white/60 max-w-[280px]">
                       {reasoning}
                     </p>
                   </div>
                 </div>
                 <div className="text-right shrink-0">
                   {treatment.originalPrice && (
-                    <span className="text-[10px] text-muted/50 line-through mr-1">
+                    <span className="text-[10px] text-white/45 line-through mr-1">
                       &pound;{treatment.originalPrice}
                     </span>
                   )}
@@ -217,7 +217,7 @@ export default function TreatmentPlan({
               <h3 className="font-heading text-lg font-bold text-white">
                 Metabolic Health Program
               </h3>
-              <p className="text-[11px] text-muted/50">
+              <p className="text-[11px] text-white/50">
                 Your complete longevity protocol — personalised to your results
               </p>
             </div>
@@ -327,7 +327,7 @@ export default function TreatmentPlan({
               </div>
               <div className="min-w-0 flex-1">
                 <h4 className="text-sm font-semibold text-white/90">{item.title}</h4>
-                <p className="text-[11px] leading-relaxed text-muted/50 mt-0.5">
+                <p className="text-[11px] leading-relaxed text-white/50 mt-0.5">
                   {item.desc}
                 </p>
               </div>
@@ -342,7 +342,7 @@ export default function TreatmentPlan({
 
         {/* Footer */}
         <div className="px-6 py-4 bg-white/[0.01] border-t border-white/[0.04]">
-          <p className="text-[11px] text-center text-muted/40">
+          <p className="text-[11px] text-center text-white/40">
             All protocols are administered by GMC-registered doctors at our Portpool Lane clinic
           </p>
         </div>
@@ -367,7 +367,7 @@ export default function TreatmentPlan({
           }}
         />
       </a>
-      <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted/40">
+      <p className="flex items-center justify-center gap-1.5 text-[11px] text-white/40">
         <Calendar size={12} strokeWidth={1.5} />
         <span>Free consultation &middot; Available in London &amp; Glasgow</span>
       </p>

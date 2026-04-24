@@ -20,7 +20,7 @@ export function ReportPreviewStrip({
   ];
   return (
     <div className="mt-4 flex flex-wrap gap-2">
-      <span className="text-[11px] font-bold uppercase tracking-[1.5px] text-muted">
+      <span className="text-[11px] font-bold uppercase tracking-[1.5px] text-white/40">
         Your report includes
       </span>
       {items.map((item) => {
@@ -28,7 +28,7 @@ export function ReportPreviewStrip({
         return (
           <span
             key={item.label}
-            className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-[rgba(196,146,42,0.08)] px-3 py-1 text-[11px] font-semibold text-[#7a5a18]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[11px] font-semibold text-gold"
           >
             <Icon size={12} className="text-gold" aria-hidden="true" />
             {item.label}

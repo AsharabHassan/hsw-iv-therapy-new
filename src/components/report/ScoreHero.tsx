@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 interface ScoreHeroProps {
   wellnessScore: number;
@@ -8,6 +9,8 @@ interface ScoreHeroProps {
   chronologicalAge: number;
   verdict: string;
   scoreLabel: string;
+  lensLabel?: string | null;
+  scienceExplanation?: string | null;
 }
 
 export default function ScoreHero({
@@ -16,6 +19,8 @@ export default function ScoreHero({
   chronologicalAge,
   verdict,
   scoreLabel,
+  lensLabel,
+  scienceExplanation,
 }: ScoreHeroProps) {
   const [displayScore, setDisplayScore] = useState(0);
   const frameRef = useRef<number>(0);
@@ -69,9 +74,18 @@ export default function ScoreHero({
   }
 
   return (
-    <div className="animate-fade-in flex flex-col items-center py-10">
+    <div className="animate-fade-in relative flex flex-col items-center py-10 overflow-hidden">
+      <Image
+        src="/images/clinic/treatment-suite.png"
+        alt=""
+        fill
+        className="object-cover opacity-[0.04]"
+        sizes="640px"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0A0A] via-transparent to-[#0A0A0A]" />
+
       {/* Section Label */}
-      <p className="mb-8 text-[10px] font-semibold tracking-[4px] text-muted/50 uppercase">
+      <p className="relative z-10 mb-8 text-[10px] font-semibold tracking-[4px] text-white/40 uppercase">
         Your Longevity Gap
       </p>
 
@@ -140,13 +154,13 @@ export default function ScoreHero({
           <span className="gold-text text-glow font-heading text-[56px] font-bold leading-none">
             {displayScore}
           </span>
-          <span className="mt-1 text-[13px] text-muted/60">/100</span>
+          <span className="mt-1 text-[13px] text-white/50">/100</span>
         </div>
       </div>
 
       {/* Label */}
-      <p className="mt-5 text-[10px] font-semibold tracking-[3px] text-muted/60 uppercase">
-        Cellular Wellness Score
+      <p className="mt-5 text-[10px] font-semibold tracking-[3px] text-white/50 uppercase">
+        {lensLabel ? `${lensLabel} Score` : "Cellular Wellness Score"}
       </p>
       <p className="mt-1 text-xs text-gold/80">{scoreLabel}</p>
 
@@ -154,7 +168,7 @@ export default function ScoreHero({
       <div className="mt-10 flex items-center gap-4">
         {/* Real age */}
         <div className="glass-card flex flex-col items-center px-7 py-4">
-          <span className="text-[9px] font-semibold tracking-[2px] text-muted/60 uppercase">
+          <span className="text-[9px] font-semibold tracking-[2px] text-white/50 uppercase">
             Real Age
           </span>
           <span className="font-heading mt-1 text-3xl font-bold text-white">
@@ -179,7 +193,7 @@ export default function ScoreHero({
             ? "border-green-500/15 bg-[rgba(34,197,94,0.06)]"
             : "border-danger/15 bg-[rgba(220,53,69,0.06)]"
         }`}>
-          <span className="text-[9px] font-semibold tracking-[2px] text-muted/60 uppercase">
+          <span className="text-[9px] font-semibold tracking-[2px] text-white/50 uppercase">
             Body Age
           </span>
           <span className={`font-heading mt-1 text-3xl font-bold ${isYounger ? "text-green-500" : "text-danger"}`}>
@@ -196,12 +210,12 @@ export default function ScoreHero({
               ? "border-green-500/15 bg-[rgba(34,197,94,0.04)]"
               : "border-danger/15 bg-[rgba(220,53,69,0.04)]"
           }`}>
-            <span className="text-[11px] text-muted/70">{isYounger ? "Advantage:" : "Gap:"}</span>
+            <span className="text-[11px] text-white/60">{isYounger ? "Advantage:" : "Gap:"}</span>
             <span className={`font-heading text-base font-bold ${isYounger ? "text-green-500" : "text-danger"}`}>
               {isYounger ? `+${absGap} years younger` : `-${absGap} years`}
             </span>
           </div>
-          <p className="mt-2 text-center text-[12px] text-muted/60">
+          <p className="mt-2 text-center text-[12px] text-white/50">
             {isYounger ? (
               <>Your body is aging{" "}<span className="font-semibold text-green-500">{absGap} years</span> slower than average</>
             ) : (
@@ -211,11 +225,20 @@ export default function ScoreHero({
         </div>
       )}
 
+        {lensLabel && (
+          <div className="mt-6 rounded-xl border border-gold/20 bg-gold/5 p-4 text-center">
+            <p className="text-sm font-medium text-gold">{lensLabel} Assessment</p>
+            {scienceExplanation && (
+              <p className="mt-1 text-xs text-white/50">{scienceExplanation}</p>
+            )}
+          </div>
+        )}
+
       {/* AI Verdict */}
       {verdict && (
         <div className="mt-8 animate-fade-in-up" style={{ animationDelay: "0.4s" }}>
           <div className="glass-card-gold mx-auto max-w-md px-6 py-5">
-            <p className="text-center text-[14px] leading-relaxed text-muted/90 italic">
+            <p className="text-center text-[14px] leading-relaxed text-white/80 italic">
               &ldquo;{renderVerdict(verdict)}&rdquo;
             </p>
           </div>

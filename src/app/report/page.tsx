@@ -4,7 +4,6 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Building2, Star, Stethoscope, Phone } from "lucide-react";
-import AnalysisShow from "@/components/report/AnalysisShow";
 import ScoreHero from "@/components/report/ScoreHero";
 import DimensionBars from "@/components/report/DimensionBars";
 import TreatmentPlan from "@/components/report/TreatmentPlan";
@@ -22,6 +21,8 @@ import type {
   DimensionScore,
   TreatmentRecommendation,
   ReportData,
+  LensResult,
+  QuizLens,
 } from "@/lib/types";
 
 interface DeepDiveData {
@@ -38,7 +39,9 @@ const DEEP_DIVE_STORAGE_KEY = "deepDives";
 export default function ReportPage() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
-  const [phase, setPhase] = useState<ReportPhase>("analyzing");
+  // The intermediate "analyzing" screen was removed — we jump straight to the full report
+  // and populate verdict/narratives in the background.
+  const [phase] = useState<ReportPhase>("complete");
   const [reportData, setReportData] = useState<ReportData | null>(null);
 
   // Computed quiz data
@@ -54,6 +57,8 @@ export default function ReportPage() {
   const [leadEmail, setLeadEmail] = useState("");
   const [leadPhone, setLeadPhone] = useState("");
   const [deepDives, setDeepDives] = useState<Record<string, DeepDiveData>>({});
+  const [lensType, setLensType] = useState<QuizLens | null>(null);
+  const [lensResult, setLensResult] = useState<LensResult | null>(null);
   const reportRef = useRef<HTMLDivElement>(null);
 
   // Answers as record for streaming endpoint
@@ -140,24 +145,7 @@ export default function ReportPage() {
     []
   );
 
-  // Handle streaming analysis completion
-  const handleAnalysisComplete = useCallback(
-    (streamedReport: ReportData | null) => {
-      if (streamedReport) {
-        setReportData(streamedReport);
-      }
-      setPhase("complete");
-
-      // If streaming didn't produce a report, fallback to the non-streaming endpoint
-      if (!streamedReport) {
-        fetchReportFallback();
-      }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  );
-
-  // Fallback: fetch report from non-streaming endpoint
+  // Fetch the report's verdict + narratives in the background — no blocking screen.
   const fetchReportFallback = useCallback(async () => {
     try {
       const stored = sessionStorage.getItem("quizResults");
@@ -210,6 +198,12 @@ export default function ReportPage() {
       const ws: number = parsed.wellnessScore ?? 0;
       const ba: number = parsed.biologicalAge ?? 0;
       const ca: number = parsed.chronologicalAge ?? 35;
+
+      // Detect lens quiz results
+      if (parsed.lensType && parsed.lensResult) {
+        setLensType(parsed.lensType);
+        setLensResult(parsed.lensResult);
+      }
       const rec: TreatmentRecommendation = parsed.treatments ?? {
         primary: null,
         supporting: [],
@@ -263,8 +257,11 @@ export default function ReportPage() {
       }
 
       // Start pre-fetching all dimension deep dives in parallel
-      // Runs during the analysis animation so they're ready when user sees the report
       prefetchDeepDives(dims, quizAnswers, ba, finalTreatment.primary?.name ?? "NAD+ IV Drip");
+
+      // Fetch the LLM-generated verdict + narratives in the background — the report
+      // renders immediately and these populate when they arrive.
+      fetchReportFallback();
 
       setReady(true);
     } catch (err) {
@@ -276,43 +273,26 @@ export default function ReportPage() {
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-bg">
+      <div className="flex min-h-screen items-center justify-center bg-[#0A0A0A]">
         <div className="text-center">
           <div className="h-12 w-12 rounded-full border-2 border-gold/20 border-t-gold animate-spin mx-auto" />
-          <p className="mt-4 text-sm text-muted">Preparing your analysis...</p>
+          <p className="mt-4 text-sm text-white/60">Preparing your analysis...</p>
         </div>
       </div>
     );
   }
 
-  /* ── Phase 1: Streaming Analysis Show ──────────────── */
-  if (phase === "analyzing") {
-    return (
-      <main className="min-h-screen bg-bg">
-        <AnalysisShow
-          dimensions={dimensions}
-          answers={answersRecord}
-          wellnessScore={wellnessScore}
-          biologicalAge={biologicalAge}
-          chronologicalAge={chronologicalAge}
-          primaryTreatment={treatments?.primary?.name ?? "NAD+ IV Drip"}
-          supportingTreatments={
-            treatments?.supporting?.map((t) => t.name) ?? []
-          }
-          onComplete={handleAnalysisComplete}
-        />
-      </main>
-    );
-  }
-
-  /* ── Phase 2: Full Report ──────────────────────────── */
+  /* ── Full Report (only phase now — analysis screen was removed) ── */
   const scoreLabel = getScoreLabel(wellnessScore);
   const verdict = reportData?.verdict ?? "";
 
   return (
-    <main className="relative min-h-screen bg-bg pb-24">
-      {/* Ambient gradient mesh */}
-      <div className="gradient-mesh" aria-hidden="true" />
+    <main className="scan-surface relative min-h-screen overflow-hidden pb-24">
+      <div className="scan-grid" />
+      <div className="scan-hud-corner tl" />
+      <div className="scan-hud-corner tr" />
+      <div className="scan-hud-corner bl" />
+      <div className="scan-hud-corner br" />
 
       <div
         id="report-content"
@@ -336,12 +316,14 @@ export default function ReportPage() {
           chronologicalAge={chronologicalAge}
           verdict={verdict}
           scoreLabel={scoreLabel}
+          lensLabel={lensResult?.lensLabel ?? null}
+          scienceExplanation={lensResult?.scienceExplanation ?? null}
         />
 
         {/* Patient Info Bar */}
         {leadName && (
           <div className="glass-card mt-6 p-4">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted/60">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-white/50">
               <div className="flex items-center gap-1.5">
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4.5" r="2.5" stroke="currentColor" strokeWidth="1.2" /><path d="M2 12.5C2 10.5 4.2 9 7 9C9.8 9 12 10.5 12 12.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
                 <span className="text-white/80 font-medium">{leadName}</span>
@@ -362,40 +344,54 @@ export default function ReportPage() {
 
         {/* Clinic Trust Signals */}
         <div className="glass-card-gold mt-6 p-5">
-          <div className="flex items-center gap-2 mb-4">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M8 1L2 4V8C2 12 4.7 15.3 8 16C11.3 15.3 14 12 14 8V4L8 1Z" stroke="#D4A853" strokeWidth="1.2" />
-              <path d="M6 8L7.5 9.5L10.5 6.5" stroke="#D4A853" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <span className="text-[10px] font-bold tracking-[2px] text-gold uppercase">Verified Clinic</span>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 1L2 4V8C2 12 4.7 15.3 8 16C11.3 15.3 14 12 14 8V4L8 1Z" stroke="#D4A853" strokeWidth="1.2" />
+                <path d="M6 8L7.5 9.5L10.5 6.5" stroke="#D4A853" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="text-[10px] font-bold tracking-[2px] text-gold uppercase">Verified Clinic</span>
+            </div>
+            <div className="flex -space-x-2">
+              {["/images/doctors/dr-ahmad.webp", "/images/doctors/dr-humaira.webp", "/images/doctors/dr-ayda.webp", "/images/doctors/dr-khan.jpg"].map((src, i) => (
+                <Image
+                  key={i}
+                  src={src}
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="rounded-full border-2 border-[#0A0A0A] object-cover"
+                />
+              ))}
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="flex items-start gap-2.5">
               <Building2 size={16} strokeWidth={1.5} className="text-gold/70 mt-0.5 shrink-0" />
               <div>
                 <p className="text-[11px] font-semibold text-white/80">1-5 Portpool Lane, London</p>
-                <p className="text-[9px] text-muted/40">EC1N 7UU</p>
+                <p className="text-[9px] text-white/40">EC1N 7UU</p>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
               <Star size={16} strokeWidth={1.5} className="text-gold/70 mt-0.5 shrink-0" />
               <div>
                 <p className="text-[11px] font-semibold text-white/80">5.0 Rating</p>
-                <p className="text-[9px] text-muted/40">200+ verified reviews</p>
+                <p className="text-[9px] text-white/40">200+ verified reviews</p>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
               <Stethoscope size={16} strokeWidth={1.5} className="text-gold/70 mt-0.5 shrink-0" />
               <div>
                 <p className="text-[11px] font-semibold text-white/80">GMC Registered Doctors</p>
-                <p className="text-[9px] text-muted/40">Fully qualified clinicians</p>
+                <p className="text-[9px] text-white/40">Fully qualified clinicians</p>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
               <Phone size={16} strokeWidth={1.5} className="text-gold/70 mt-0.5 shrink-0" />
               <div>
                 <p className="text-[11px] font-semibold text-white/80">020 4628 3137</p>
-                <p className="text-[9px] text-muted/40">hello@harleystreetwellness.co.uk</p>
+                <p className="text-[9px] text-white/40">hello@harleystreetwellness.co.uk</p>
               </div>
             </div>
           </div>
@@ -412,7 +408,16 @@ export default function ReportPage() {
           chronologicalAge={chronologicalAge}
           recommendedTreatment={treatments?.primary?.name}
           prefetchedDeepDives={deepDives}
+          lensType={lensType}
         />
+
+          {lensType && (
+            <div className="mx-auto max-w-3xl rounded-xl border border-white/10 bg-white/5 p-4 text-center text-xs text-white/40">
+              This assessment evaluates lifestyle and symptom patterns that peer-reviewed research
+              has linked to biological aging. It is an indicative wellness assessment, not a clinical
+              measurement. For precise assessment, consult your healthcare provider.
+            </div>
+          )}
 
         {/* Divider */}
         <div className="my-10 h-px w-full bg-gradient-to-r from-transparent via-white/5 to-transparent" />

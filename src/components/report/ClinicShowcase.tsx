@@ -155,7 +155,7 @@ export default function ClinicShowcase() {
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="text-[11px] font-bold text-yellow-400">5.0</span>
                 <StarRating rating={5} />
-                <span className="text-[10px] text-muted/40">(200+)</span>
+                <span className="text-[10px] text-white/40">(200+)</span>
               </div>
             </div>
           </div>
@@ -176,12 +176,12 @@ export default function ClinicShowcase() {
                   </div>
                   <div>
                     <p className="text-[11px] font-semibold text-white/80">{review.name}</p>
-                    <p className="text-[9px] text-muted/40">{review.time}</p>
+                    <p className="text-[9px] text-white/40">{review.time}</p>
                   </div>
                 </div>
                 <StarRating rating={review.rating} />
               </div>
-              <p className="text-[11px] leading-relaxed text-muted/60">
+              <p className="text-[11px] leading-relaxed text-white/55">
                 &ldquo;{review.text}&rdquo;
               </p>
             </div>

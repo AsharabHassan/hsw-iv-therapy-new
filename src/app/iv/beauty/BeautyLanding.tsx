@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import Image from "next/image";
 import {
   CheckCircle2,
@@ -11,10 +11,15 @@ import {
   Shield,
   Sparkles,
   Droplets,
+  Droplet,
   Heart,
   Sun,
   Scissors,
   Gem,
+  Atom,
+  Hexagon,
+  Zap,
+  Boxes,
   ChevronDown,
   Check,
   X,
@@ -23,9 +28,37 @@ import {
 import { DOCTORS } from "@/lib/goalData";
 import ScanFlow from "@/components/quiz/ScanFlow";
 import { ScanCTA, ConsultCTA } from "@/components/iv/CTAButtons";
+import CaseStudyShowcase, { type CaseStudy } from "@/components/iv/CaseStudyShowcase";
+import StatHookSection from "@/components/iv/StatHookSection";
+import InteractiveIngredients from "@/components/iv/InteractiveIngredients";
+import CinematicTestimonials from "@/components/iv/CinematicTestimonials";
+import CinematicPersonas from "@/components/iv/CinematicPersonas";
 import { BioAgeHookCard } from "@/components/iv/BioAgeHookCard";
 import { ReportPreviewStrip } from "@/components/iv/ReportPreviewStrip";
 import { HowTheScanWorks } from "@/components/iv/HowTheScanWorks";
+import { useScrollReveal, useStaggerReveal } from "@/hooks/useScrollReveal";
+import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
+import ScienceSection from "@/components/iv/ScienceSection";
+import { BEAUTY_SCIENCE } from "@/lib/scienceContent";
+
+function RevealSection({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const { ref, isVisible } = useScrollReveal();
+  return (
+    <div ref={ref} className={`scroll-reveal ${isVisible ? "is-visible" : ""} ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+function RevealDivider() {
+  const { ref, isVisible } = useScrollReveal();
+  return (
+    <div
+      ref={ref}
+      className={`gold-divider-animated mx-auto mb-4 ${isVisible ? "is-visible" : ""}`}
+    />
+  );
+}
 
 const PRICE = 299;
 
@@ -106,54 +139,60 @@ const PROTOCOL_STEPS = [
   },
 ];
 
-const CASE_STUDIES = [
+const CASE_STUDIES: CaseStudy[] = [
   {
-    title: "Sarah, 38. Skin age at scan: 46. After 6 sessions: 39.",
-    profile:
-      "Female, 38. Skin age at scan: 46 — eight years ahead of chronological age. Visible photo-damage, uneven tone, acne scarring from her 20s, and general lack of 'glow' despite heavy skincare spend.",
-    assessment:
-      "Bio-age report flagged elevated oxidative stress and sub-optimal intracellular Vitamin C. Prime candidate for a Glutathione + Vitamin C IV course to close the skin-age gap.",
+    patientName: "Sarah",
+    patientAge: 38,
+    context: "Photo-damage · uneven tone · acne scarring · thousands spent on creams + facials",
+    metricLabel: "Skin Age",
+    beforeValue: 46,
+    afterValue: 39,
+    sessionsLabel: "After 6 weekly sessions",
     protocol: [
       "Skin Glow IV × 6 sessions (weekly)",
       "High-dose Vitamin C boost added from session 3",
       "Re-scan at week 6 to reassess skin age",
     ],
     outcome:
-      "By session 3, visibly brighter tone and reduced scarring visibility. Re-scan at week 6 put her skin age at 39 — a 7-year drop, and within one year of chronological.",
+      "By session 3, visibly brighter tone and reduced scarring. Re-scan at week 6 put skin age at 39 — a 7-year drop, within one year of chronological.",
     quote:
       "I&apos;d spent thousands on creams, facials, peels. Seeing my skin age drop 7 years on the re-scan was the proof I hadn&apos;t been getting anywhere else.",
     attribution: "Sarah, 38 — Skin Glow Patient",
   },
   {
-    title: "Priya, 41. Skin age at scan: 48. After 8 sessions: 42.",
-    profile:
-      "Female, 41. Skin age at scan: 48. 5-year history of melasma resistant to topical hydroquinone and multiple laser treatments. Mild post-inflammatory hyperpigmentation further darkened after pregnancy.",
-    assessment:
-      "Bio-age scan flagged high oxidative-stress markers and sluggish pigment turnover. Systemic Glutathione IV indicated as a complementary adjunct to topical and in-clinic treatment.",
+    patientName: "Priya",
+    patientAge: 41,
+    context: "5-year melasma history · resistant to topical hydroquinone + multiple laser treatments",
+    metricLabel: "Skin Age",
+    beforeValue: 48,
+    afterValue: 42,
+    sessionsLabel: "After 8 sessions over 8 weeks",
     protocol: [
       "Skin Glow IV × 8 sessions over 8 weeks",
       "Continued topical tyrosinase inhibitor (prescribed separately)",
       "Re-scan at week 8; monthly maintenance thereafter",
     ],
     outcome:
-      "Visible reduction in melasma intensity by session 4. Re-scan at week 8 placed skin age at 42 — a 6-year drop — with patient reporting confidence to go without foundation for the first time in 5 years.",
+      "Visible reduction in melasma intensity by session 4. Re-scan at week 8 placed skin age at 42 — went without foundation for the first time in 5 years.",
     quote:
       "After years of topicals and lasers barely shifting the pigmentation, the IV course was the thing that finally moved the needle. The bio-age number is what made me commit.",
     attribution: "Priya, 41 — Melasma / Skin Glow Protocol",
   },
   {
-    title: "Charlotte, 29. Skin age at scan: 34. After 6 sessions: 28.",
-    profile:
-      "Female, 29. Six weeks to her wedding. Skin age at scan: 34 — five years ahead of her chronological age despite a diligent skincare routine. Dull complexion, brittle nails, and mild hair shedding.",
-    assessment:
-      "Bio-age report flagged low collagen turnover and high oxidative load from chronic stress. Ideal candidate for a pre-event Glutathione + Biotin + Vitamin C course.",
+    patientName: "Charlotte",
+    patientAge: 29,
+    context: "6 weeks to her wedding · dull complexion · brittle nails · mild hair shedding",
+    metricLabel: "Skin Age",
+    beforeValue: 34,
+    afterValue: 28,
+    sessionsLabel: "After 6 sessions · finished week of wedding",
     protocol: [
       "Bridal Glow IV × 6 sessions over 6 weeks",
       "Final session 7 days before wedding for peak luminosity",
       "Re-scan at week 6",
     ],
     outcome:
-      "Skin clarity, shine returned to hair, and nails stopped splitting. Re-scan the week of the wedding put her skin age at 28 — six years down from her initial scan, and under her chronological.",
+      "Skin clarity, hair shine returned, nails stopped splitting. Re-scan the week of the wedding put her skin age at 28 — under her chronological age.",
     quote:
       "I glowed on the day. Seeing the bio-age number drop from 34 to 28 on the re-scan was the single best proof point of my entire wedding prep.",
     attribution: "Charlotte, 29 — Bridal Glow Patient",
@@ -273,6 +312,7 @@ export default function BeautyLanding() {
       <MiniHeader />
       <main>
         <Hero />
+        <ScienceSection data={BEAUTY_SCIENCE} />
         <StatHook />
         <HowTheScanWorks pixelSource="iv-beauty-how" />
         <Ingredients />
@@ -281,7 +321,14 @@ export default function BeautyLanding() {
         <Comparison />
         <Protocol />
         <Pricing />
-        <CaseStudies />
+        <CaseStudyShowcase
+          sectionLabel="Beauty IV · Real Results"
+          sectionHeading="Beauty IV Results — Real Patient Outcomes"
+          sectionSubheading="Every skin is unique. These are real patient outcomes from our clinics."
+          cases={CASE_STUDIES}
+          ctaLabel="See your skin age"
+          ctaHref="#booking-form"
+        />
         <Testimonials />
         <Payments />
         <Doctors />
@@ -311,7 +358,7 @@ function MiniHeader() {
               Harley Street Wellness
             </div>
             <div className="text-[10px] text-muted leading-tight">
-              Physician-Led IV Therapy · UK
+              Glutathione Beauty IV · Harley Street London & Glasgow
             </div>
           </div>
         </div>
@@ -330,33 +377,40 @@ function MiniHeader() {
 
 function Hero() {
   return (
-    <section id="top" className="section-white px-4 pt-10 pb-12 sm:pt-14 sm:pb-16">
+    <section id="top" className="hero-bg-overlay px-4 pt-12 pb-14 sm:pt-16 sm:pb-20">
+      <div className="hero-bg-container">
+        <Image src="/images/clinic/iv-hero-bg.png" alt="IV drip therapy at Harley Street Wellness" fill className="hero-bg-image object-cover" priority sizes="100vw" />
+      </div>
+      <div className="hero-light-sweep" />
+      <div className="hero-orb hero-orb-1" />
+      <div className="hero-orb hero-orb-2" />
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
-        <div>
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-[rgba(196,146,42,0.08)] px-3 py-1">
+        <div className="hero-stagger">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3 py-1">
             <Sparkles size={12} className="text-gold" />
-            <span className="text-[11px] font-bold uppercase tracking-[1.5px] text-[#a87820]">
+            <span className="text-[11px] font-bold uppercase tracking-[1.5px] text-gold">
               Beauty IV Drip · Glutathione IV · London &amp; Glasgow
             </span>
           </div>
 
-          <h1 className="font-heading text-[30px] font-bold leading-[1.08] text-navy sm:text-5xl md:text-[54px]">
-            For Radiant Skin, Lustrous Hair &amp; Strong Nails
+          <h1 className="font-heading text-[30px] font-bold leading-[1.08] text-white sm:text-5xl md:text-[54px]">
+            Glutathione IV London — Beauty Drip at Harley Street & Chancery Lane
           </h1>
 
           <p className="mt-3 text-[14px] font-semibold uppercase tracking-[1.5px] text-gold">
             Glutathione + Vitamin C + Biotin IV · From £{PRICE}
           </p>
 
-          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[17px]">
-            <strong className="text-navy">Glutathione, Vitamin C and Biotin</strong> are proven to
-            reverse markers of skin aging — but only for the right skin profile. Before you book, see
-            your biological age.
+          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/60 sm:text-[17px]">
+            <strong className="text-white">Glutathione, Vitamin C and Biotin</strong> delivered at
+            our Harley Street (W1G) and Chancery Lane (EC1N) London clinics. Proven to reverse
+            markers of skin aging — for the right skin profile. Before you book, see your biological
+            age.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-2">
             {TRUST_PILLS.map((pill) => (
-              <span key={pill} className="trust-pill">
+              <span key={pill} className="trust-pill-dark">
                 <CheckCircle2 size={12} className="text-gold" />
                 {pill}
               </span>
@@ -371,7 +425,7 @@ function Hero() {
           />
           <ReportPreviewStrip />
 
-          <div className="mt-6 flex flex-wrap items-center gap-4 text-[13px] text-muted">
+          <div className="mt-6 flex flex-wrap items-center gap-4 text-[13px] text-white/50">
             <span className="flex items-center gap-1.5">
               <Shield size={14} className="text-gold" />
               GMC-Registered Doctors
@@ -402,7 +456,7 @@ function QuizPanel() {
       </div>
       <div className="bg-white" style={{ ["--quiz-min-h" as string]: "480px" }}>
         <Suspense fallback={<QuizLoading />}>
-          <ScanFlow initialGoalSlug="beauty-iv" />
+          <ScanFlow initialGoalSlug="beauty-iv" pageSource="iv-beauty" />
         </Suspense>
       </div>
     </div>
@@ -419,110 +473,88 @@ function QuizLoading() {
 
 function StatHook() {
   return (
-    <section className="bg-navy px-4 py-12 text-white sm:py-16">
-      <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-8 md:grid-cols-[auto_1fr]">
-        <div className="text-center md:text-left">
-          <div className="font-heading text-[72px] font-bold leading-none text-gold sm:text-[96px]">
-            73%
-          </div>
-          <div className="mt-1 text-[11px] font-bold uppercase tracking-[2px] text-white/50">
-            of adults scan with skin aging ahead of their birth certificate
-          </div>
-        </div>
-        <p className="mt-4 text-[15px] leading-relaxed text-white/80 sm:text-[17px]">
-          Glutathione is the most-prescribed intervention for oxidative skin aging. See where your
-          skin age lands before you book.
-        </p>
-      </div>
-    </section>
+    <StatHookSection
+      eyebrow="Clinical Evidence"
+      statValue="73%"
+      statCaption="Of adults scan with skin aging ahead of their birth certificate"
+      body="Glutathione is the most-prescribed intervention for oxidative skin aging. See where your skin age lands before you book."
+      ctaLabel="See my skin age"
+      ctaHref="#booking-form"
+    />
   );
 }
 
 function Ingredients() {
-  const items = [
-    {
-      icon: Gem,
-      title: "Glutathione",
-      body:
-        "The 'master antioxidant' — neutralises oxidative stress and inhibits tyrosinase (melanin production). The hero of every Beauty IV.",
-      bioAge:
-        "Master antioxidant. Directly targets oxidative stress — the #1 driver of skin aging ahead of chronological age.",
-    },
-    {
-      icon: Sun,
-      title: "Vitamin C",
-      body:
-        "Essential for collagen production, a potent antioxidant, and key for skin brightness at doses oral supplements can't reach.",
-      bioAge:
-        "Rate-limiting cofactor for collagen synthesis. Slowed turnover is a measurable bio-age marker.",
-    },
-    {
-      icon: Scissors,
-      title: "Biotin (Vitamin B7)",
-      body:
-        "Famously strengthens keratin structure — hair, nail beds, and skin resilience.",
-      bioAge:
-        "Supports keratin production — the raw material for hair and nail structural repair.",
-    },
-    {
-      icon: Heart,
-      title: "B-Complex Vitamins",
-      body:
-        "Crucial for energy metabolism and overall cellular health, reflecting in skin vitality and luminosity.",
-      bioAge: "Methylation support — an epigenetic-aging factor.",
-    },
-    {
-      icon: Droplets,
-      title: "Amino Acids Complex",
-      body:
-        "Glycine, L-Arginine, L-Methionine, Taurine, Proline-Lysine — vital building blocks for collagen and keratin.",
-      bioAge:
-        "Supply the nitrogen backbone for collagen and keratin — the structural proteins that flag a bio-age gap first.",
-    },
-    {
-      icon: Sparkles,
-      title: "Skin Hydration Base",
-      body:
-        "Sterile saline carrier supports cellular hydration — often the immediate-visible effect within 24–48 hours.",
-      bioAge:
-        "Cellular hydration is one of the earliest markers lifted on the skin-age axis of the scan.",
-    },
-  ];
   return (
-    <section id="ingredients" className="section-white px-4 py-14 sm:py-20">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Scientifically Formulated
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            What&apos;s in Your Beauty IV Drip?
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-[14px] leading-relaxed text-muted sm:text-[15px]">
-            Our proprietary Glutathione-led blend combines pharmaceutical-grade components that work
-            synergistically — something oral supplements and topical skincare cannot replicate.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map(({ icon: Icon, title, body, bioAge }) => (
-            <div key={title} className="clinical-card p-6">
-              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-gold/25 bg-[rgba(196,146,42,0.08)]">
-                <Icon size={20} strokeWidth={1.8} className="text-gold" />
-              </div>
-              <h3 className="font-heading text-[15px] font-bold text-navy">{title}</h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-muted">{body}</p>
-              <p className="mt-2 text-[12px] italic leading-relaxed text-[#7a5a18]">{bioAge}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-8 text-center">
-          <ScanCTA pixelSource="iv-beauty-ingredients-cta" />
-        </div>
-      </div>
-    </section>
+    <InteractiveIngredients
+      eyebrow="Scientifically Formulated"
+      heading="What's in Your Beauty IV Drip?"
+      subheading="Our proprietary Glutathione-led blend combines pharmaceutical-grade components that work synergistically — something oral supplements and topical skincare cannot replicate."
+      ingredients={[
+        {
+          icon: Sparkles,
+          name: "Glutathione",
+          role: "Master Antioxidant",
+          description: "The 'master antioxidant' — neutralises oxidative stress and inhibits tyrosinase (melanin production). The hero of every Beauty IV.",
+          bioAgeNote: "Master antioxidant. Directly targets oxidative stress — the #1 driver of skin aging ahead of chronological age.",
+          hue: 140,
+          molecule: "tripeptide",
+          formula: "C₁₀H₁₇N₃O₆S",
+        },
+        {
+          icon: Atom,
+          name: "Vitamin C",
+          role: "Collagen Cofactor",
+          description: "Essential for collagen production, a potent antioxidant, and key for skin brightness at doses oral supplements physically cannot reach.",
+          bioAgeNote: "Rate-limiting cofactor for collagen synthesis. Slowed turnover is a measurable bio-age marker.",
+          hue: 40,
+          molecule: "ring",
+          formula: "C₆H₈O₆",
+        },
+        {
+          icon: Hexagon,
+          name: "Biotin (B7)",
+          role: "Keratin Builder",
+          description: "Famously strengthens keratin structure — the protein that forms your hair, nail beds, and skin resilience.",
+          bioAgeNote: "Supports keratin production — the raw material for hair and nail structural repair.",
+          hue: 320,
+          molecule: "ring",
+          formula: "C₁₀H₁₆N₂O₃S",
+        },
+        {
+          icon: Zap,
+          name: "B-Complex",
+          role: "Methylation Support",
+          description: "Crucial for energy metabolism and overall cellular health, reflecting in skin vitality and luminosity.",
+          bioAgeNote: "Methylation support — an epigenetic-aging factor.",
+          hue: 280,
+          molecule: "chain",
+          formula: "B₁-B₁₂",
+        },
+        {
+          icon: Boxes,
+          name: "Amino Acids",
+          role: "Protein Backbone",
+          description: "Glycine, L-Arginine, L-Methionine, Taurine, Proline-Lysine — vital building blocks for collagen and keratin.",
+          bioAgeNote: "Supply the nitrogen backbone for collagen and keratin — the structural proteins that flag a bio-age gap first.",
+          hue: 220,
+          molecule: "branched",
+          formula: "NH₂-CHR-COOH",
+        },
+        {
+          icon: Droplet,
+          name: "Hydration Base",
+          role: "Cellular Carrier",
+          description: "Sterile saline carrier supports cellular hydration — often the immediate-visible effect within 24–48 hours.",
+          bioAgeNote: "Cellular hydration is one of the earliest markers lifted on the skin-age axis of the scan.",
+          hue: 180,
+          molecule: "hub",
+          formula: "0.9% NaCl",
+        },
+      ]}
+      ctaLabel="Get My Biological Age Report"
+      ctaHref="#booking-form"
+    />
   );
 }
 
@@ -557,21 +589,23 @@ function Benefits() {
     },
   ];
   return (
-    <section id="benefits" className="section-grey px-4 py-14 sm:py-20">
+    <section id="benefits" className="section-grey px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            The Transformative Benefits
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Glow, Shine &amp; Strengthen
-          </h2>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              The Transformative Benefits
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              Glow, Shine &amp; Strengthen
+            </h2>
+          </div>
+        </RevealSection>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {groups.map(({ title, items }) => (
-            <div key={title} className="clinical-card p-6">
+            <div key={title} className="clinical-card card-lift p-6">
               <h3 className="font-heading text-[16px] font-bold text-navy">{title}</h3>
               <ul className="mt-4 space-y-2.5">
                 {items.map((i) => (
@@ -601,75 +635,83 @@ function Benefits() {
 }
 
 function WhoIsItFor() {
-  const personas = [
-    {
-      tag: "Skin age 5+ years ahead",
-      title: "Photo-aged skin",
-      body:
-        "Sun exposure, pollution, or decades of cumulative oxidative stress are showing. Glutathione IV directly targets oxidative damage.",
-    },
-    {
-      tag: "High oxidative stress score",
-      title: "Dull / uneven tone",
-      body:
-        "Your scan flags elevated oxidative markers. Glutathione plus Vitamin C is the most-studied pairing for pigment evenness.",
-    },
-    {
-      tag: "Low collagen turnover",
-      title: "Early fine lines",
-      body:
-        "Collagen synthesis slows from your mid-20s. Vitamin C + Biotin IV supports the raw-material side of skin repair.",
-    },
-  ];
   return (
-    <section id="who-for" className="section-white px-4 py-14 sm:py-20">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Who Is It For?
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Is a Beauty IV Drip Right For You?
-          </h2>
-          <p className="mt-2 text-[14px] text-muted">
-            Three bio-age profiles that see the biggest change from Glutathione + Vitamin C + Biotin IV.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {personas.map(({ tag, title, body }) => (
-            <div key={title} className="clinical-card p-6">
-              <p className="text-[11px] font-bold uppercase tracking-[2px] text-gold">{tag}</p>
-              <h3 className="mt-1 font-heading text-[20px] font-bold text-navy sm:text-[22px]">
-                {title}
-              </h3>
-              <p className="mt-3 text-[13px] leading-relaxed text-muted">{body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+    <CinematicPersonas
+      eyebrow="Who Is It For?"
+      heading="Is a Beauty IV Drip Right For You?"
+      subheading="Three bio-age profiles that see the biggest change from Glutathione + Vitamin C + Biotin IV."
+      personas={[
+        {
+          icon: Sun,
+          flag: "Skin Age 5+ Years Ahead",
+          title: "Photo-aged skin",
+          description:
+            "Sun exposure, pollution, or decades of cumulative oxidative stress are showing. Glutathione IV directly targets oxidative damage at the cellular level — where oral supplements can't reach.",
+          improvements: [
+            "Neutralises UV-driven oxidative damage",
+            "Brightens sun-induced pigmentation",
+            "Restores dermal Vitamin C stores",
+            "Strengthens the skin's antioxidant defence",
+          ],
+          scene: "photoaged",
+          hue: 40,
+        },
+        {
+          icon: Sparkles,
+          flag: "High Oxidative Stress Score",
+          title: "Dull / uneven tone",
+          description:
+            "Your scan flags elevated oxidative markers. Glutathione plus Vitamin C is the most-studied pairing for pigment evenness — they quench free radicals before they reach your melanocytes.",
+          improvements: [
+            "Quenches circulating free radicals",
+            "Evens out hyperpigmentation",
+            "Reduces reactive oxygen species load",
+            "Restores skin luminosity within 1–2 sessions",
+          ],
+          scene: "oxidative",
+          hue: 140,
+        },
+        {
+          icon: Atom,
+          flag: "Low Collagen Turnover",
+          title: "Early fine lines",
+          description:
+            "Collagen synthesis slows from your mid-20s onward. Vitamin C + Biotin IV supports the raw-material side of skin repair — delivered at doses that actually reach the dermis.",
+          improvements: [
+            "Activates fibroblast collagen synthesis",
+            "Supports keratin production (hair + nails)",
+            "Restores dermal matrix integrity",
+            "Smooths fine lines over 4–6 weeks",
+          ],
+          scene: "collagen",
+          hue: 320,
+        },
+      ]}
+      ctaLabel="Get My Biological Age Report"
+      ctaHref="#booking-form"
+    />
   );
 }
 
 function Comparison() {
   return (
-    <section id="comparison" className="section-grey px-4 py-14 sm:py-20">
+    <section id="comparison" className="section-grey px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Glutathione IV vs Creams &amp; Oral Supplements
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Beauty IV vs Topical Skincare &amp; Glutathione Tablets
-          </h2>
-          <p className="mx-auto mt-2 max-w-2xl text-[14px] text-muted">
-            Creams work on the surface. Pills are mostly destroyed by digestion. IV delivers
-            clinical-dose Glutathione directly to the cells.
-          </p>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Glutathione IV vs Creams &amp; Oral Supplements
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              Beauty IV vs Topical Skincare &amp; Glutathione Tablets
+            </h2>
+            <p className="mx-auto mt-2 max-w-2xl text-[14px] text-muted">
+              Creams work on the surface. Pills are mostly destroyed by digestion. IV delivers
+              clinical-dose Glutathione directly to the cells.
+            </p>
+          </div>
+        </RevealSection>
 
         <div className="overflow-hidden rounded-2xl border border-[#e5e7eb] bg-white">
           <div className="grid grid-cols-3 bg-navy text-white">
@@ -712,21 +754,23 @@ function Comparison() {
 
 function Protocol() {
   return (
-    <section id="protocol" className="section-white px-4 py-14 sm:py-20">
+    <section id="protocol" className="section-white px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Your Beauty IV Experience
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            From Scan to Visible Results in 4 Steps
-          </h2>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Your Beauty IV Experience
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              From Scan to Visible Results in 4 Steps
+            </h2>
+          </div>
+        </RevealSection>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           {PROTOCOL_STEPS.map(({ num, title, body }) => (
-            <div key={num} className="clinical-card p-6">
+            <div key={num} className="clinical-card card-lift p-6">
               <div className="font-heading text-[40px] font-bold text-[#e5e7eb]">{num}</div>
               <h3 className="mt-1 font-heading text-[16px] font-bold text-navy">{title}</h3>
               <p className="mt-2 text-[13px] leading-relaxed text-muted">{body}</p>
@@ -740,178 +784,75 @@ function Protocol() {
 
 function Pricing() {
   return (
-    <section id="pricing" className="section-grey px-4 py-14 sm:py-20">
-      <div className="mx-auto max-w-4xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Transparent Beauty IV Pricing
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            How Much Does a Glutathione IV Drip Cost in the UK?
-          </h2>
-          <p className="mt-2 text-[14px] text-muted">
-            Skin Glow IV from £{PRICE}. All sessions include a free GMC-registered doctor consultation.
-          </p>
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
-            <span className="trust-pill">
-              <CheckCircle2 size={12} className="text-gold" />
-              Results in 24–48 hours
-            </span>
-            <span className="trust-pill">
-              <CheckCircle2 size={12} className="text-gold" />
-              100% Absorption
-            </span>
+    <section id="pricing" className="pricing-dark px-4 py-20 sm:py-28">
+      <div className="relative z-10 mx-auto max-w-4xl">
+        <RevealSection>
+          <div className="mb-12 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-gold/70">
+              Transparent Beauty IV Pricing
+            </p>
+            <h2 className="mt-2 font-heading text-[28px] font-bold text-white sm:text-4xl">
+              How Much Does a Glutathione IV Drip Cost in London?
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-[14px] leading-relaxed text-white/50">
+              Skin Glow IV from £{PRICE}. All sessions include a free GMC-registered doctor consultation.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <span className="trust-pill-dark">
+                <CheckCircle2 size={12} className="text-gold" />
+                Results in 24–48 hours
+              </span>
+              <span className="trust-pill-dark">
+                <CheckCircle2 size={12} className="text-gold" />
+                100% Absorption
+              </span>
+            </div>
           </div>
-        </div>
+        </RevealSection>
 
-        <div className="mx-auto max-w-md">
-          <div className="clinical-card relative overflow-hidden p-7 ring-2 ring-gold/30">
-            <div className="badge-gold absolute -top-3 left-7">Skin Glow Session</div>
-            <p className="mt-4 mb-1 text-[12px] font-semibold uppercase tracking-[1.5px] text-gold">
-              Includes your free biological age report (£149 value)
+        <div className="mx-auto max-w-md pt-4">
+          <div className="pricing-card-featured relative p-8 sm:p-10">
+            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+              <span className="pricing-badge">Skin Glow Session</span>
+            </div>
+            <p className="mb-2 mt-2 text-[11px] font-semibold uppercase tracking-[1.5px] text-gold/80">
+              Includes free biological age report (£149 value)
             </p>
             <div className="flex items-baseline gap-2">
-              <span className="font-heading text-[44px] font-bold text-navy">£{PRICE}</span>
-              <span className="text-[13px] text-muted">/ session</span>
+              <span className="font-heading text-[48px] font-bold text-white">£{PRICE}</span>
+              <span className="text-[13px] text-white/40">/ session</span>
             </div>
-            <p className="mt-1 text-[12px] text-muted">45–60 mins · Private suite</p>
+            <p className="mt-1 text-[12px] text-white/40">45–60 mins · Private suite</p>
 
-            <ul className="mt-5 space-y-2 border-t border-[#f0f2f5] pt-5">
+            <div className="pricing-divider my-5" />
+
+            <ul className="space-y-2.5">
               {[
                 "Glutathione for skin brightening",
-                "Biotin for hair &amp; nails",
+                "Biotin for hair & nails",
                 "Vitamin C collagen boost",
                 "Amino acid complex for keratin",
                 "GMC-registered doctor",
                 "Comfortable private suite",
               ].map((b) => (
-                <li
-                  key={b}
-                  className="flex items-start gap-2 text-[13px] text-navy"
-                >
+                <li key={b} className="flex items-start gap-2.5 text-[13px] text-white/80">
                   <CheckCircle2 size={14} className="mt-0.5 flex-shrink-0 text-gold" />
-                  <span dangerouslySetInnerHTML={{ __html: b }} />
+                  {b}
                 </li>
               ))}
             </ul>
 
-            <div className="mt-6">
+            <div className="mt-7">
               <ConsultCTA pixelSource="iv-beauty-pricing-consult" variant="full" />
             </div>
           </div>
 
-          <p className="mt-4 text-center text-[11px] text-muted">
+          <p className="mt-6 text-center text-[11px] text-white/35">
             Course pricing (Bridal Glow ×6, Advanced Programme) discussed at consultation. Klarna,
-            Clearpay and medical financing available.
+            Clearpay and Ideal Finance (interest free up to £1,000) available.
           </p>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function CaseStudies() {
-  const [active, setActive] = useState(0);
-  const cs = CASE_STUDIES[active];
-  return (
-    <section id="case-studies" className="section-white px-4 py-14 sm:py-20">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Beauty IV Before &amp; After
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Real Results. Real Transformations.
-          </h2>
-          <p className="mt-2 text-[14px] text-muted">
-            Every case is unique. These are real patient outcomes from our clinics.
-          </p>
-        </div>
-
-        <div className="mb-5 flex flex-wrap gap-2">
-          {CASE_STUDIES.map((c, i) => (
-            <button
-              key={c.title}
-              onClick={() => setActive(i)}
-              className={`rounded-full border px-4 py-2 text-[12px] font-semibold transition-colors ${
-                i === active
-                  ? "border-gold bg-[rgba(196,146,42,0.08)] text-gold"
-                  : "border-border bg-white text-muted hover:border-gold/40"
-              }`}
-            >
-              Case Study {i + 1}: {c.title}
-            </button>
-          ))}
-        </div>
-
-        <div className="clinical-card p-6 sm:p-8">
-          <h3 className="font-heading text-[22px] font-bold text-navy">{cs.title}</h3>
-
-          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-gold">
-                Patient Profile
-              </p>
-              <p
-                className="mt-1 text-[13px] leading-relaxed text-muted"
-                dangerouslySetInnerHTML={{ __html: cs.profile }}
-              />
-            </div>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-gold">
-                Initial Assessment
-              </p>
-              <p
-                className="mt-1 text-[13px] leading-relaxed text-muted"
-                dangerouslySetInnerHTML={{ __html: cs.assessment }}
-              />
-            </div>
-          </div>
-
-          <div className="mt-5">
-            <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-gold">
-              Treatment Protocol
-            </p>
-            <ul className="mt-2 space-y-2">
-              {cs.protocol.map((p) => (
-                <li
-                  key={p}
-                  className="flex items-start gap-2 text-[13px] text-navy"
-                >
-                  <span className="mt-0.5 text-gold">✦</span>
-                  <span dangerouslySetInnerHTML={{ __html: p }} />
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="mt-5">
-            <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-gold">Outcome</p>
-            <p
-              className="mt-1 text-[13px] leading-relaxed text-muted"
-              dangerouslySetInnerHTML={{ __html: cs.outcome }}
-            />
-          </div>
-
-          <blockquote className="mt-6 rounded-xl border border-gold/20 bg-[rgba(196,146,42,0.04)] p-5">
-            <Quote size={18} className="mb-2 text-gold/50" />
-            <p
-              className="text-[14px] italic leading-relaxed text-navy"
-              dangerouslySetInnerHTML={{ __html: `&ldquo;${cs.quote}&rdquo;` }}
-            />
-            <p className="mt-3 text-[12px] font-semibold text-muted">— {cs.attribution}</p>
-          </blockquote>
-
-          <div className="mt-5">
-            <ScanCTA pixelSource="iv-beauty-cases-cta" />
-          </div>
-        </div>
-
-        <p className="mt-6 text-center text-[11px] italic text-muted">
-          Representative outcomes based on anonymised patient data; individual results vary.
-        </p>
       </div>
     </section>
   );
@@ -919,64 +860,16 @@ function CaseStudies() {
 
 function Testimonials() {
   return (
-    <section id="testimonials" className="section-grey px-4 py-14 sm:py-20">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Beauty IV Reviews
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Skin Glow IV Reviews — What Our Patients Say
-          </h2>
-          <div className="mt-3 flex items-center justify-center gap-2">
-            <div className="flex gap-0.5">
-              {[1, 2, 3, 4, 5].map((s) => (
-                <Star key={s} size={14} fill="#f59e0b" strokeWidth={0} />
-              ))}
-            </div>
-            <span className="text-[13px] text-muted">
-              4.9 out of 5 — Based on 200+ verified reviews
-            </span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {TESTIMONIALS.map((t) => (
-            <article key={t.author} className="clinical-card flex flex-col p-6">
-              <div className="flex gap-0.5">
-                {[1, 2, 3, 4, 5].map((s) => (
-                  <Star key={s} size={13} fill="#f59e0b" strokeWidth={0} />
-                ))}
-              </div>
-              <h3 className="mt-3 font-heading text-[15px] font-bold text-navy">
-                &ldquo;{t.headline}&rdquo;
-              </h3>
-              <p
-                className="mt-3 flex-1 text-[13px] italic leading-relaxed text-muted"
-                dangerouslySetInnerHTML={{ __html: `&ldquo;${t.body}&rdquo;` }}
-              />
-              <div className="mt-5 flex items-center gap-3 border-t border-[#f0f2f5] pt-4">
-                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-navy text-[12px] font-bold text-white">
-                  {t.initial}
-                </div>
-                <div className="flex-1">
-                  <div className="text-[13px] font-semibold text-navy">{t.author}</div>
-                  <div className="text-[10px] text-muted">Verified Patient · Google</div>
-                </div>
-              </div>
-              <p className="mt-2 text-[10px] text-muted">
-                {t.treatment} · {t.month}
-              </p>
-            </article>
-          ))}
-        </div>
-
-        <div className="mt-8 text-center">
-          <ScanCTA pixelSource="iv-beauty-testimonials-cta" />
-        </div>
-      </div>
-    </section>
+    <CinematicTestimonials
+      eyebrow="Beauty IV Reviews"
+      heading="Skin Glow IV Reviews — What Our Patients Say"
+      subheading="Real patients. Verified on Google. Read what they had to say."
+      testimonials={TESTIMONIALS}
+      aggregateRating={4.9}
+      reviewCount="200+"
+      ctaLabel="Get My Biological Age Report"
+      ctaHref="#booking-form"
+    />
   );
 }
 
@@ -984,23 +877,25 @@ function Payments() {
   const options = [
     { name: "Klarna", title: "Pay in 3", body: "Spread the cost over 3 interest-free instalments.", badge: "0% Interest" },
     { name: "Clearpay", title: "Pay in 4", body: "4 equal payments, due every 2 weeks.", badge: "Interest Free" },
-    { name: "Medical Financing", title: "Loans over £500", body: "Flexible medical loans, fast decisions.", badge: "At Checkout" },
+    { name: "Ideal Finance", title: "Loans over £500", body: "Interest free up to £1,000. Flexible medical loans with fast decisions.", badge: "0% up to £1K" },
   ];
   return (
-    <section id="payments" className="section-white px-4 py-14 sm:py-20">
+    <section id="payments" className="section-white px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Flexible Payments
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Invest in Yourself
-          </h2>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Flexible Payments
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              Invest in Yourself
+            </h2>
+          </div>
+        </RevealSection>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {options.map(({ name, title, body, badge }) => (
-            <div key={name} className="clinical-card p-6">
+            <div key={name} className="clinical-card card-lift p-6">
               <div className="flex items-center justify-between">
                 <span className="font-heading text-[14px] font-bold text-navy">{name}</span>
                 <span className="rounded-full bg-[rgba(196,146,42,0.08)] px-2 py-0.5 text-[10px] font-medium text-gold">
@@ -1018,29 +913,37 @@ function Payments() {
 }
 
 function Doctors() {
+  const docs = DOCTORS.slice(0, 4);
+  const { ref: staggerRef, visibleItems } = useStaggerReveal(docs.length);
   return (
-    <section id="doctors" className="section-grey px-4 py-14 sm:py-20">
+    <section id="doctors" className="section-grey px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Wellness Experts
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Meet Your Beauty IV Specialists
-          </h2>
-          <p className="mx-auto mt-2 max-w-2xl text-[14px] text-muted">
-            Our Glutathione IV, Skin Glow, and Bridal Glow protocols are administered exclusively
-            by GMC-registered doctors.
-          </p>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Wellness Experts
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              Meet Your Harley Street Beauty IV Doctors
+            </h2>
+            <p className="mx-auto mt-2 max-w-2xl text-[14px] text-muted">
+              Our Glutathione IV, Skin Glow, and Bridal Glow protocols are administered exclusively
+              by GMC-registered doctors.
+            </p>
+          </div>
+        </RevealSection>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {DOCTORS.slice(0, 4).map((doc) => (
-            <div key={doc.initials} className="clinical-card flex gap-4 p-5">
-              <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-navy text-[16px] font-bold text-white">
-                {doc.initials}
-              </div>
+        <div ref={staggerRef} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {docs.map((doc, idx) => (
+            <div key={doc.initials} className={`clinical-card card-lift flex gap-4 p-5 stagger-item ${visibleItems[idx] ? "is-visible" : ""}`}>
+              <Image
+                src={(doc as unknown as { image: string }).image}
+                alt={doc.name}
+                width={56}
+                height={56}
+                className="h-14 w-14 flex-shrink-0 rounded-2xl object-cover"
+              />
               <div className="flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -1068,27 +971,31 @@ function Heritage() {
     { v: "GMC", l: "Registered Doctors" },
   ];
   return (
-    <section id="heritage" className="section-white px-4 py-14 sm:py-20">
+    <section id="heritage" className="section-white px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Established Excellence
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Rooted in Dermatology. Pioneering Beauty IV.
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-[14px] leading-relaxed text-muted">
-            Harley Street Wellness is built on a foundation of advanced dermatology and aesthetic
-            medicine — now extended to physician-led Glutathione IV, Skin Glow, Bridal Glow, and
-            complementary IV protocols. Same GMC-registered doctors, same uncompromising standards.
-          </p>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Established Excellence
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              A Harley Street Dermatology Heritage — Pioneering Beauty IV in London
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-[14px] leading-relaxed text-muted">
+              Harley Street Wellness is built on a foundation of advanced dermatology and aesthetic
+              medicine — now extended to physician-led Glutathione IV, Skin Glow, Bridal Glow, and
+              complementary IV protocols. Same GMC-registered doctors, same uncompromising standards.
+            </p>
+          </div>
+        </RevealSection>
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {stats.map(({ v, l }) => (
-            <div key={l} className="clinical-card p-5 text-center">
-              <div className="font-heading text-[26px] font-bold text-navy">{v}</div>
+            <div key={l} className="clinical-card card-lift p-5 text-center">
+              <div className="font-heading text-[26px] font-bold gold-text">
+                <AnimatedCounter value={v} />
+              </div>
               <div className="mt-1 text-[11px] text-muted">{l}</div>
             </div>
           ))}
@@ -1105,28 +1012,30 @@ function Heritage() {
 function FAQSection() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="section-grey px-4 py-14 sm:py-20">
+    <section id="faq" className="section-grey px-4 py-16 sm:py-24">
       <div className="mx-auto max-w-3xl">
-        <div className="mb-8 text-center">
-          <div className="gold-divider mx-auto mb-4" />
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
-            Beauty IV / Glutathione IV FAQs
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
-            Beauty IV &amp; Glutathione Drip FAQs — Cost, Results, Safety
-          </h2>
-          <p className="mt-2 text-[14px] text-muted">
-            Everything you need to know about our Glutathione IV, Skin Glow Drip, and Bridal Glow
-            courses at our London and Glasgow clinics.
-          </p>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <RevealDivider />
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+              Beauty IV / Glutathione IV FAQs
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold text-navy sm:text-4xl">
+              Glutathione IV London FAQs — Cost, Beauty Drip Results, Safety
+            </h2>
+            <p className="mt-2 text-[14px] text-muted">
+              Everything you need to know about our Glutathione IV, Skin Glow Drip, and Bridal Glow
+              courses at our London and Glasgow clinics.
+            </p>
+          </div>
+        </RevealSection>
 
         <div className="space-y-2">
           {FAQS.map(({ q, a }, i) => (
             <div key={i} className="clinical-card overflow-hidden">
               <button
                 onClick={() => setOpen(open === i ? null : i)}
-                className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
+                className="flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left"
                 aria-expanded={open === i}
               >
                 <span
@@ -1141,14 +1050,16 @@ function FAQSection() {
                   }`}
                 />
               </button>
-              {open === i && (
-                <div className="border-t border-[#f0f2f5] px-5 pb-5 pt-3">
-                  <p
-                    className="text-[13px] leading-relaxed text-muted"
-                    dangerouslySetInnerHTML={{ __html: a }}
-                  />
+              <div className={`grid transition-all duration-200 ease-out ${open === i ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                <div className="overflow-hidden">
+                  <div className="border-t border-[#f0f2f5] px-5 pb-5 pt-3">
+                    <p
+                      className="text-[13px] leading-relaxed text-muted"
+                      dangerouslySetInnerHTML={{ __html: a }}
+                    />
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
           ))}
         </div>
@@ -1163,37 +1074,63 @@ function FAQSection() {
 
 function Contact() {
   return (
-    <section id="contact" className="bg-navy px-4 py-14 text-white sm:py-20">
+    <section id="contact" className="bg-navy px-4 py-16 text-white sm:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
-            Clinic Locations
-          </p>
-          <h2 className="mt-1 font-heading text-[26px] font-bold sm:text-4xl">Visit Our Clinics</h2>
-          <p className="mx-auto mt-2 max-w-xl text-[13px] text-white/60">
-            Three UK locations across London and Glasgow — our team will match you to the nearest
-            clinic after your free assessment.
-          </p>
-        </div>
+        <RevealSection>
+          <div className="mb-8 text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
+              Clinic Locations
+            </p>
+            <h2 className="mt-1 font-heading text-[26px] font-bold sm:text-4xl">Visit Our Clinics</h2>
+            <p className="mx-auto mt-2 max-w-xl text-[13px] text-white/60">
+              Three UK locations across London and Glasgow — our team will match you to the nearest
+              clinic after your free assessment.
+            </p>
+          </div>
+        </RevealSection>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {LONDON_CLINICS.map((c) => (
-            <div key={c.address} className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.03)] p-6">
-              <div className="flex items-center gap-2 text-gold">
-                <MapPin size={18} />
-                <span className="text-[11px] font-bold uppercase tracking-[1.5px]">London</span>
+          {LONDON_CLINICS.map((c, idx) => (
+            <div key={c.address} className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.03)]">
+              <div className="img-hover-zoom overflow-hidden">
+                <Image
+                  src={idx === 0 ? "/images/clinic/10-harley-street.png" : "/images/clinic/chancery-lane.png"}
+                  alt={`${c.name} clinic`}
+                  width={480}
+                  height={300}
+                  className="aspect-[16/10] w-full object-cover"
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                />
               </div>
-              <h3 className="mt-3 font-heading text-[15px] font-bold">{c.name}</h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-white/60">{c.address}</p>
+              <div className="p-6">
+                <div className="flex items-center gap-2 text-gold">
+                  <MapPin size={18} />
+                  <span className="text-[11px] font-bold uppercase tracking-[1.5px]">London</span>
+                </div>
+                <h3 className="mt-3 font-heading text-[15px] font-bold">{c.name}</h3>
+                <p className="mt-1 text-[13px] leading-relaxed text-white/60">{c.address}</p>
+              </div>
             </div>
           ))}
-          <div className="rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.03)] p-6">
-            <div className="flex items-center gap-2 text-gold">
-              <MapPin size={18} />
-              <span className="text-[11px] font-bold uppercase tracking-[1.5px]">Glasgow</span>
+          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.03)]">
+            <div className="img-hover-zoom overflow-hidden">
+              <Image
+                src="/images/clinic/glasgow-centre.png"
+                alt={`${GLASGOW_CLINIC.name} clinic`}
+                width={480}
+                height={300}
+                className="aspect-[16/10] w-full object-cover"
+                sizes="(max-width: 768px) 100vw, 33vw"
+              />
             </div>
-            <h3 className="mt-3 font-heading text-[15px] font-bold">{GLASGOW_CLINIC.name}</h3>
-            <p className="mt-1 text-[13px] leading-relaxed text-white/60">{GLASGOW_CLINIC.address}</p>
+            <div className="p-6">
+              <div className="flex items-center gap-2 text-gold">
+                <MapPin size={18} />
+                <span className="text-[11px] font-bold uppercase tracking-[1.5px]">Glasgow</span>
+              </div>
+              <h3 className="mt-3 font-heading text-[15px] font-bold">{GLASGOW_CLINIC.name}</h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-white/60">{GLASGOW_CLINIC.address}</p>
+            </div>
           </div>
         </div>
 

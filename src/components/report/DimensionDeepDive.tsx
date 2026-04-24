@@ -73,14 +73,14 @@ export default function DimensionDeepDive({
                 {title}
               </span>
             </div>
-            <p className="text-xs leading-relaxed text-muted/80">{content}</p>
+            <p className="text-xs leading-relaxed text-white/70">{content}</p>
           </div>
         )
       )}
 
       {/* Mini CTA */}
       <div className="flex items-center justify-center gap-2 pt-1">
-        <span className="text-[11px] text-muted/50">
+        <span className="text-[11px] text-white/50">
           This is why we recommend{" "}
           <strong className="text-gold/70">{treatmentName}</strong> →
         </span>

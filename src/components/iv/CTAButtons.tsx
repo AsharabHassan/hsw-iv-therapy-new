@@ -44,7 +44,7 @@ export function ScanCTA({
 }
 
 export function ConsultCTA({
-  label = "Skip the scan — Book a Consultation",
+  label = "Book Free Online Consultation",
   variant = "default",
   pixelSource,
 }: {
@@ -54,15 +54,20 @@ export function ConsultCTA({
 }) {
   const onClick = useCallback(() => {
     PixelEvents.bookingClick(pixelSource);
-    scrollToId("contact");
   }, [pixelSource]);
 
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-navy/25 bg-white font-heading font-bold text-navy transition-colors hover:bg-navy/5";
+    "inline-flex items-center justify-center gap-2 rounded-xl border-2 border-gold bg-transparent font-heading font-bold text-white transition-all hover:bg-gold hover:text-navy";
   return (
-    <button onClick={onClick} className={`${base} ${sizingFor(variant)}`}>
+    <a
+      href="https://link.harleystreetmedicalwellness.co.uk/widget/bookings/wellness-consultant-1"
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={onClick}
+      className={`${base} ${sizingFor(variant)}`}
+    >
       {label}
       <ChevronRight size={16} aria-hidden="true" />
-    </button>
+    </a>
   );
 }

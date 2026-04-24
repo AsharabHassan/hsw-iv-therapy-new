@@ -83,7 +83,7 @@ export default function LongevityCard({
             {/* Card */}
             <div
               ref={cardRef}
-              className="overflow-hidden rounded-2xl border border-gold/20 bg-bg p-6"
+              className="overflow-hidden rounded-2xl border border-gold/20 bg-[#0A0A0A] p-6"
               style={{ aspectRatio: "9/16", maxHeight: "70vh" }}
             >
               <div className="flex h-full flex-col items-center justify-between py-4">
@@ -99,7 +99,7 @@ export default function LongevityCard({
                 <div className="flex flex-col items-center gap-6">
                   <div className="flex gap-6">
                     <div className="flex flex-col items-center">
-                      <span className="text-[9px] font-semibold tracking-[2px] text-muted uppercase">
+                      <span className="text-[9px] font-semibold tracking-[2px] text-white/50 uppercase">
                         Real Age
                       </span>
                       <span className="font-heading text-4xl font-bold text-white">
@@ -107,7 +107,7 @@ export default function LongevityCard({
                       </span>
                     </div>
                     <div className="flex flex-col items-center">
-                      <span className="text-[9px] font-semibold tracking-[2px] text-muted uppercase">
+                      <span className="text-[9px] font-semibold tracking-[2px] text-white/50 uppercase">
                         Body Age
                       </span>
                       <span className="font-heading text-4xl font-bold text-danger">
@@ -118,7 +118,7 @@ export default function LongevityCard({
 
                   {/* Gap */}
                   <div className="rounded-xl border border-danger/20 bg-[rgba(220,53,69,0.08)] px-6 py-3 text-center">
-                    <span className="text-[9px] font-semibold tracking-[2px] text-muted uppercase">
+                    <span className="text-[9px] font-semibold tracking-[2px] text-white/50 uppercase">
                       Gap
                     </span>
                     <p className="font-heading text-3xl font-bold text-danger">
@@ -128,7 +128,7 @@ export default function LongevityCard({
 
                   {/* Top Time Thief */}
                   <div className="text-center">
-                    <span className="text-[9px] font-semibold tracking-[2px] text-muted uppercase">
+                    <span className="text-[9px] font-semibold tracking-[2px] text-white/50 uppercase">
                       Top Time Thief
                     </span>
                     <p className="font-heading text-base font-bold text-gold mt-0.5">
@@ -138,7 +138,7 @@ export default function LongevityCard({
 
                   {/* Score */}
                   <div className="text-center">
-                    <span className="text-[9px] font-semibold tracking-[2px] text-muted uppercase">
+                    <span className="text-[9px] font-semibold tracking-[2px] text-white/50 uppercase">
                       Wellness Score
                     </span>
                     <p className="font-heading text-2xl font-bold gold-text mt-0.5">
@@ -149,7 +149,7 @@ export default function LongevityCard({
 
                 {/* Bottom */}
                 <div className="text-center">
-                  <p className="text-[10px] text-muted/60">
+                  <p className="text-[10px] text-white/40">
                     harleystreetmedicalwellness.co.uk/scan
                   </p>
                 </div>

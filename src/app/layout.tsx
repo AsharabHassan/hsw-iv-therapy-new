@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter } from "next/font/google";
+import { Playfair_Display, Inter } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const playfairDisplay = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
 });
 
 const inter = Inter({
@@ -14,35 +15,39 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Discover Your Biological Age | Harley Street Medical Wellness",
+  metadataBase: new URL("https://glasgowlongevity.co.uk"),
+  title: "IV Therapy London | Harley Street IV Drip Clinic · Harley Street Wellness",
   description:
-    "AI-powered longevity assessment. Get your wellness score, biological age, and personalized treatment plan in 3 minutes.",
-  keywords: [
-    "biological age test UK",
-    "longevity assessment London",
-    "IV therapy quiz",
-    "wellness score test",
-    "NAD+ IV drip London",
-    "EBOO therapy UK",
-  ],
+    "Physician-led IV therapy at our Harley Street (W1G) and Chancery Lane (EC1N) clinics in Central London, plus Glasgow. GMC-registered doctors. NAD+, Glutathione, Immunity & Beauty IV drips. From £299.",
+  alternates: {
+    canonical: "/",
+  },
   icons: {
     icon: "/logo.png",
     apple: "/logo.png",
   },
   openGraph: {
-    title: "Discover Your Biological Age | Harley Street Medical Wellness",
+    title: "IV Therapy London | Harley Street IV Drip Clinic",
     description:
-      "AI-powered longevity assessment with personalized treatment recommendations.",
+      "Physician-led IV therapy at Harley Street & Chancery Lane, London. GMC-registered doctors. NAD+, Glutathione, Immunity & Beauty IV drips.",
     type: "website",
-    siteName: "Harley Street Medical Wellness",
+    siteName: "Harley Street Wellness",
+    locale: "en_GB",
+    url: "https://glasgowlongevity.co.uk",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Discover Your Biological Age",
+    title: "IV Therapy London | Harley Street IV Drip Clinic",
     description:
-      "AI-powered longevity assessment with personalized treatment recommendations.",
+      "Physician-led IV therapy at Harley Street & Chancery Lane, London. GMC-registered doctors.",
   },
   robots: { index: true, follow: true },
+  other: {
+    "geo.region": "GB-LND",
+    "geo.placename": "London, Harley Street",
+    "geo.position": "51.5207;-0.1472",
+    ICBM: "51.5207, -0.1472",
+  },
 };
 
 export default function RootLayout({
@@ -51,39 +56,174 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-GB" suppressHydrationWarning>
       <head>
+        {/* Google Tag Manager */}
+        <Script
+          id="gtm-script"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-MWJLN63T');`,
+          }}
+        />
+        {/* End Google Tag Manager */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "MedicalWebPage",
-              name: "Biological Age Assessment",
+              "@type": ["MedicalClinic", "LocalBusiness"],
+              "@id": "https://glasgowlongevity.co.uk/#clinic",
+              name: "Harley Street Wellness",
+              url: "https://glasgowlongevity.co.uk",
               description:
-                "AI-powered longevity quiz and personalized treatment recommendations",
-              provider: {
-                "@type": "MedicalOrganization",
-                name: "Harley Street Medical Wellness",
-                url: "https://harleystreetmedicalwellness.co.uk",
-                address: {
+                "Physician-led IV therapy and longevity medicine clinic with locations on Harley Street and Chancery Lane in London, plus Glasgow. GMC-registered doctors, 1,200+ patients treated since 2015.",
+              image:
+                "https://glasgowlongevity.co.uk/images/clinic/harley-street-exterior.png",
+              logo: "https://glasgowlongevity.co.uk/logo.png",
+              telephone: "+442046283137",
+              foundingDate: "2015",
+              priceRange: "££££",
+              medicalSpecialty: ["IV Therapy", "Longevity Medicine"],
+              areaServed: [
+                { "@type": "City", name: "London" },
+                { "@type": "City", name: "Glasgow" },
+              ],
+              aggregateRating: {
+                "@type": "AggregateRating",
+                ratingValue: "4.9",
+                reviewCount: "200",
+                bestRating: "5",
+                worstRating: "1",
+              },
+              location: [
+                {
+                  "@type": "MedicalClinic",
+                  "@id": "https://glasgowlongevity.co.uk/#harley-street",
+                  name: "Harley Street Wellness — Harley Street",
+                  telephone: "+442046283137",
+                  image:
+                    "https://glasgowlongevity.co.uk/images/clinic/harley-street-exterior.png",
+                  address: {
+                    "@type": "PostalAddress",
+                    streetAddress: "10 Harley Street",
+                    addressLocality: "London",
+                    addressRegion: "Greater London",
+                    postalCode: "W1G 9PF",
+                    addressCountry: "GB",
+                  },
+                  geo: {
+                    "@type": "GeoCoordinates",
+                    latitude: 51.5207,
+                    longitude: -0.1472,
+                  },
+                  openingHoursSpecification: [
+                    {
+                      "@type": "OpeningHoursSpecification",
+                      dayOfWeek: [
+                        "Monday",
+                        "Tuesday",
+                        "Wednesday",
+                        "Thursday",
+                        "Friday",
+                        "Saturday",
+                      ],
+                      opens: "09:00",
+                      closes: "18:00",
+                    },
+                  ],
+                },
+                {
+                  "@type": "MedicalClinic",
+                  "@id": "https://glasgowlongevity.co.uk/#chancery-lane",
+                  name: "Harley Street Wellness — Chancery Lane",
+                  telephone: "+442046283137",
+                  address: {
                     "@type": "PostalAddress",
                     streetAddress: "1-5 Portpool Lane",
                     addressLocality: "London",
+                    addressRegion: "Greater London",
                     postalCode: "EC1N 7UU",
                     addressCountry: "GB",
                   },
-                  telephone: "+442046283137",
-                  email: "hello@harleystreetwellness.co.uk",
-              },
+                  geo: {
+                    "@type": "GeoCoordinates",
+                    latitude: 51.5195,
+                    longitude: -0.1105,
+                  },
+                  openingHoursSpecification: [
+                    {
+                      "@type": "OpeningHoursSpecification",
+                      dayOfWeek: [
+                        "Monday",
+                        "Tuesday",
+                        "Wednesday",
+                        "Thursday",
+                        "Friday",
+                        "Saturday",
+                      ],
+                      opens: "09:00",
+                      closes: "18:00",
+                    },
+                  ],
+                },
+                {
+                  "@type": "MedicalClinic",
+                  "@id": "https://glasgowlongevity.co.uk/#glasgow",
+                  name: "Harley Street Wellness — Glasgow",
+                  telephone: "+441414888985",
+                  address: {
+                    "@type": "PostalAddress",
+                    streetAddress: "154 Clyde Street",
+                    addressLocality: "Glasgow",
+                    addressRegion: "Scotland",
+                    postalCode: "G1 4EX",
+                    addressCountry: "GB",
+                  },
+                  geo: {
+                    "@type": "GeoCoordinates",
+                    latitude: 55.856,
+                    longitude: -4.2538,
+                  },
+                  openingHoursSpecification: [
+                    {
+                      "@type": "OpeningHoursSpecification",
+                      dayOfWeek: [
+                        "Monday",
+                        "Tuesday",
+                        "Wednesday",
+                        "Thursday",
+                        "Friday",
+                        "Saturday",
+                      ],
+                      opens: "09:00",
+                      closes: "18:00",
+                    },
+                  ],
+                },
+              ],
             }),
           }}
         />
       </head>
       <body
-        className={`${spaceGrotesk.variable} ${inter.variable} bg-bg text-foreground font-body antialiased`}
+        className={`${playfairDisplay.variable} ${inter.variable} bg-white text-navy font-body antialiased`}
         suppressHydrationWarning
       >
+        {/* Google Tag Manager (noscript) */}
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-MWJLN63T"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
+        {/* End Google Tag Manager (noscript) */}
         {children}
         <Script id="fb-pixel" strategy="afterInteractive">
           {`
